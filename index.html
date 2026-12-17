@@ -1,0 +1,3376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Honmoon Stage — KPop Demon Hunters micro:bit Dance</title>
+<meta name="description" content="Single-file multiplayer micro:bit CreateAI classroom dance stage with KPop Demon Hunters soundtrack playback, flexible S/F/L and 1/2/3/4 serial inputs, expressive choreography, and Golden Fever." />
+<meta property="og:title" content="Honmoon Stage — KPop Demon Hunters micro:bit Dance" />
+<meta property="og:description" content="Single-file multiplayer micro:bit CreateAI classroom dance stage with KPop Demon Hunters soundtrack playback, flexible S/F/L and 1/2/3/4 serial inputs, expressive choreography, and Golden Fever." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --stage-black: #0b0b0b;
+    --plum-deep: #18062a;
+    --plum-mid: #280a44;
+    --plum-bright: #3f0f6b;
+    --magenta: #ff2e97;
+    --magenta-deep: #9b0e57;
+    --cyan: #2cf6ff;
+    --cyan-deep: #008ca8;
+    --gold: #ffd700;
+    --gold-mid: #d4af37;
+    --gold-deep: #8a6d1a;
+    --cream: #fffdfb;
+    --ink: #12061f;
+    --white: #ffffff;
+    --font-display: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
+    --font-body: "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--stage-black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 800;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button, input, select {
+    font-family: inherit;
+    color: inherit;
+  }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid var(--cyan);
+    outline-offset: 2px;
+  }
+
+  /* Layout Shell */
+  .shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    max-width: 1920px;
+    margin: 0 auto;
+    background: var(--stage-black);
+  }
+
+  /* Top Festival Header Bar — bold concert-poster & DDR HUD energy */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 12px 24px;
+    background: linear-gradient(90deg, #160529 0%, #2a0a4a 48%, #160529 100%);
+    border-bottom: 4px solid var(--gold);
+    box-shadow: 0 6px 0 var(--magenta-deep);
+    z-index: 20;
+    position: relative;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 27px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--white);
+    -webkit-text-stroke: 1.5px var(--stage-black);
+    text-shadow: 0 3px 0 var(--magenta-deep), 0 5px 0 var(--stage-black);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .brand span {
+    color: var(--gold);
+  }
+  .brand-crest {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    filter: drop-shadow(2px 3px 0 var(--magenta-deep));
+  }
+  .topnav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .nav-link {
+    background: var(--plum-mid);
+    border: 3px solid var(--gold-mid);
+    border-radius: 0.9em;
+    padding: 7px 14px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--white);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 4px 0 var(--stage-black);
+    transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease, color 120ms ease;
+  }
+  .nav-link:hover {
+    background: var(--plum-bright);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .nav-link:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--stage-black);
+  }
+  .nav-link.active {
+    background: var(--magenta);
+    border-color: var(--white);
+    color: var(--white);
+    box-shadow: 0 4px 0 var(--magenta-deep);
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  /* Tactile Arcade Push-Buttons (physical offset shadows that pop down on click) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 0.85em;
+    border: 3px solid var(--gold);
+    background: var(--plum-deep);
+    color: var(--gold);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 5px 0 var(--gold-deep);
+    transition: transform 75ms ease, box-shadow 75ms ease, background-color 120ms ease;
+  }
+  .btn:hover {
+    background: var(--plum-bright);
+    color: var(--white);
+  }
+  .btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--gold-deep);
+  }
+  .btn-primary {
+    background: var(--gold);
+    border-color: var(--stage-black);
+    color: var(--stage-black);
+    box-shadow: 0 5px 0 var(--gold-deep), 0 5px 0 2px var(--stage-black);
+  }
+  .btn-primary:hover {
+    background: #ffe44d;
+    color: var(--stage-black);
+  }
+  .btn-primary:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--gold-deep), 0 1px 0 2px var(--stage-black);
+  }
+  .btn-danger {
+    background: var(--magenta);
+    border-color: var(--white);
+    color: var(--white);
+    box-shadow: 0 5px 0 var(--magenta-deep);
+  }
+  .btn-danger:hover {
+    background: #ff4da6;
+  }
+  .btn-danger:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--magenta-deep);
+  }
+  .btn-connected {
+    background: var(--cyan);
+    border-color: var(--stage-black);
+    color: var(--stage-black);
+    box-shadow: 0 5px 0 var(--cyan-deep);
+  }
+  .btn-connected:hover {
+    background: #6cf9ff;
+    color: var(--stage-black);
+  }
+  .btn-connected:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--cyan-deep);
+  }
+  .btn-sm {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 13px;
+    border-width: 2.5px;
+    box-shadow: 0 4px 0 var(--gold-deep);
+  }
+  .btn-sm:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--gold-deep);
+  }
+
+  /* Rhythm-Game HUD Strip */
+  .hud-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 24px;
+    background: var(--stage-black);
+    border-bottom: 3px solid var(--plum-bright);
+    font-size: 14px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .hud-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #e9d5ff;
+    font-weight: 800;
+    flex-wrap: wrap;
+  }
+  .hud-meta strong {
+    font-family: var(--font-display);
+    color: var(--gold);
+    font-size: 16px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .hud-sep {
+    color: var(--magenta);
+    font-weight: 900;
+  }
+  .mono {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    color: var(--cyan);
+  }
+  .hud-quick {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .quick-select {
+    height: 38px;
+    padding: 0 12px;
+    background: var(--cream);
+    border: 3px solid var(--gold);
+    border-radius: 0.8em;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--gold-deep);
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--plum-deep);
+    border: 3px solid var(--gold);
+    border-radius: 0.85em;
+    padding: 2px;
+    gap: 4px;
+    box-shadow: 0 4px 0 var(--gold-deep);
+  }
+  .seg button {
+    height: 30px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 0.6em;
+    background: transparent;
+    color: #e9d5ff;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg button.active {
+    background: var(--gold);
+    color: var(--stage-black);
+  }
+
+  /* Stage Container */
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    flex: 1 0 auto;
+    background: var(--stage-black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  canvas#stage {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 128px);
+    aspect-ratio: 1600 / 820;
+    object-fit: contain;
+    cursor: pointer;
+  }
+
+  /* Docked Festival Jumbotron YouTube Player (kept >=210px so YouTube permits playback) */
+  .yt-pip {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    width: 276px;
+    background: var(--plum-deep);
+    border: 4px solid var(--gold);
+    border-radius: 1.15em;
+    overflow: hidden;
+    z-index: 10;
+    box-shadow: 6px 6px 0 var(--magenta-deep);
+    transition: width 150ms ease, border-color 150ms ease;
+  }
+  .yt-pip.hidden-pip {
+    display: none;
+  }
+  .yt-pip.compact {
+    width: 214px;
+  }
+  .yt-pip.needs-click {
+    border-color: var(--cyan);
+    box-shadow: 6px 6px 0 var(--magenta);
+  }
+  .yt-pip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: var(--stage-black);
+    border-bottom: 3px solid var(--gold);
+  }
+  .yt-pip-head button {
+    background: var(--magenta);
+    border: 2px solid var(--white);
+    border-radius: 0.5em;
+    color: var(--white);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 2px 8px;
+  }
+  .yt-pip-head button:hover {
+    background: var(--gold);
+    color: var(--stage-black);
+    border-color: var(--stage-black);
+  }
+  .yt-frame-box {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--stage-black);
+  }
+  .yt-frame-box iframe, .yt-frame-box > div {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  /* Teacher Studio Drawer — Tactile Concert Poster Deck */
+  .studio {
+    background: linear-gradient(180deg, #1b0630 0%, #0b0b0b 100%);
+    border-top: 5px solid var(--gold);
+    padding: 22px 24px 28px;
+  }
+  .studio.hidden {
+    display: none;
+  }
+  .studio-inner {
+    max-width: 1420px;
+    margin: 0 auto;
+    background: var(--cream);
+    color: var(--ink);
+    border: 0.28em solid var(--gold);
+    border-radius: 1.2em;
+    padding: 20px 24px 24px;
+    box-shadow: 0 9px 0 var(--gold-deep), 10px 10px 0 var(--magenta-deep);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .studio-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    border-bottom: 3px solid #f0dca0;
+    padding-bottom: 14px;
+  }
+  .studio-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .studio-tab {
+    height: 40px;
+    padding: 0 16px;
+    border: 3px solid var(--ink);
+    border-radius: 0.85em;
+    background: var(--white);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 0 var(--ink);
+    transition: transform 75ms ease, box-shadow 75ms ease;
+  }
+  .studio-tab:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+  .studio-tab.active {
+    background: var(--magenta);
+    border-color: var(--ink);
+    color: var(--white);
+    box-shadow: 0 4px 0 var(--magenta-deep);
+  }
+  .serial-readout {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--gold);
+    background: var(--stage-black);
+    border: 3px solid var(--gold-mid);
+    border-radius: 0.75em;
+    padding: 8px 14px;
+    max-width: 480px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    box-shadow: 0 4px 0 var(--gold-deep);
+  }
+  .studio-panel {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .studio-panel.active {
+    display: flex;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .label {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--plum-mid);
+    min-width: 106px;
+  }
+  .chips {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 3px solid var(--ink);
+    background: var(--white);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--ink);
+    transition: transform 70ms ease, box-shadow 70ms ease;
+  }
+  .chip:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+  .chip.sel {
+    background: var(--stage-black);
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 3px 0 var(--gold-deep);
+  }
+  .mv-btn {
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 0.85em;
+    border: 3px solid var(--stage-black);
+    background: var(--gold);
+    color: var(--stage-black);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 5px 0 var(--gold-deep);
+    transition: transform 75ms ease, box-shadow 75ms ease;
+  }
+  .mv-btn:hover {
+    background: #ffe44d;
+  }
+  .mv-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--gold-deep);
+  }
+  .mv-btn[data-mv="F"] {
+    background: var(--magenta);
+    color: var(--white);
+    box-shadow: 0 5px 0 var(--magenta-deep);
+  }
+  .mv-btn[data-mv="F"]:hover { background: #ff4da6; }
+  .mv-btn[data-mv="L"], .mv-btn[data-mv="R"] {
+    background: var(--cyan);
+    color: var(--stage-black);
+    box-shadow: 0 5px 0 var(--cyan-deep);
+  }
+  .mv-btn[data-mv="B"] {
+    background: var(--plum-mid);
+    color: var(--gold);
+    border-color: var(--gold);
+    box-shadow: 0 5px 0 var(--stage-black);
+  }
+  .mv-code {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 900;
+    background: rgba(11, 11, 11, 0.16);
+    padding: 2px 6px;
+    border-radius: 0.4em;
+    margin-left: 7px;
+  }
+  .studio-inner .btn {
+    background: var(--stage-black);
+    color: var(--gold);
+    border-color: var(--stage-black);
+    box-shadow: 0 4px 0 var(--gold-deep);
+  }
+  .studio-inner .btn:hover {
+    background: var(--plum-mid);
+    color: var(--white);
+  }
+  .studio-inner .btn-primary {
+    background: var(--gold);
+    color: var(--stage-black);
+    border-color: var(--stage-black);
+  }
+  .studio-inner .btn-danger {
+    background: var(--magenta);
+    color: var(--white);
+    border-color: var(--stage-black);
+    box-shadow: 0 4px 0 var(--magenta-deep);
+  }
+  .field {
+    height: 40px;
+    padding: 0 12px;
+    background: var(--white);
+    border: 3px solid var(--ink);
+    border-radius: 0.75em;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 3px 0 #d9c58b;
+  }
+  .field-wide {
+    min-width: 280px;
+    flex: 1 1 280px;
+    max-width: 480px;
+  }
+  .field-num {
+    width: 84px;
+    font-family: var(--font-display);
+    text-align: center;
+  }
+  .help-note {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #3b2454;
+    font-weight: 800;
+  }
+  .help-note code, .help-note kbd {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 800;
+    background: #fff2b2;
+    border: 2px solid var(--gold-mid);
+    border-radius: 0.4em;
+    padding: 1px 6px;
+    color: var(--ink);
+  }
+  .music-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  .song-card {
+    text-align: left;
+    padding: 14px 16px;
+    background: var(--white);
+    border: 3.5px solid var(--ink);
+    border-radius: 1.1em;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 5px 0 var(--ink);
+    transition: transform 75ms ease, box-shadow 75ms ease, background-color 120ms ease;
+  }
+  .song-card:hover {
+    background: #fff7d6;
+  }
+  .song-card:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+  .song-card.active {
+    background: var(--plum-deep);
+    border-color: var(--gold);
+    box-shadow: 0 5px 0 var(--magenta-deep);
+  }
+  .song-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+  .song-card.active .song-title {
+    color: var(--gold);
+  }
+  .song-meta {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #5a3c78;
+  }
+  .song-card.active .song-meta {
+    color: var(--white);
+  }
+  .protocol-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .proto-box {
+    background: var(--white);
+    border: 3px solid var(--gold-mid);
+    border-radius: 1.1em;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 5px 0 #e2cc82;
+  }
+  .proto-box h4 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--plum-mid);
+    text-transform: uppercase;
+  }
+  .proto-box label {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #5a3c78;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* Encore Scoreboard Concert Poster Modal */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(11, 11, 11, 0.85);
+    z-index: 40;
+  }
+  .overlay.hidden {
+    display: none;
+  }
+  .res-card {
+    width: min(800px, 100%);
+    max-height: 88vh;
+    overflow: auto;
+    background: var(--cream);
+    color: var(--ink);
+    border: 0.34em solid var(--gold);
+    border-radius: 1.3em;
+    padding: 28px 34px;
+    box-shadow: 0 10px 0 var(--gold-deep), 12px 12px 0 var(--magenta);
+  }
+  .res-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .res-card h2 {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--gold);
+    -webkit-text-stroke: 2px var(--stage-black);
+    text-shadow: 0 4px 0 var(--magenta-deep);
+  }
+  .res-sub {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--plum-deep);
+  }
+  .res-stats {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #6b3b8c;
+    margin-top: 4px;
+  }
+  .res-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 22px;
+    font-size: 15px;
+  }
+  .res-table th {
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+    padding: 10px 8px;
+    border-bottom: 3px solid var(--gold);
+  }
+  .res-table td {
+    padding: 10px 8px;
+    border-bottom: 2px solid #f0e4bd;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .res-table td.num, .res-table th.num {
+    text-align: right;
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+  .dancer-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--stage-black);
+    margin-right: 8px;
+    vertical-align: -2px;
+  }
+  .res-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  /* Tactile Toast Notification */
+  .toast {
+    position: fixed;
+    top: 78px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--cream);
+    border: 4px solid var(--gold);
+    color: var(--ink);
+    padding: 10px 20px;
+    border-radius: 1em;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    z-index: 60;
+    box-shadow: 0 6px 0 var(--gold-deep), 6px 6px 0 var(--magenta);
+    display: none;
+  }
+
+  @media (max-width: 960px) {
+    .topbar { padding: 10px 14px; gap: 10px; flex-wrap: wrap; }
+    .topnav { gap: 8px; flex-wrap: wrap; }
+    .hud-strip { padding: 8px 14px; }
+    .studio { padding: 14px; }
+    .studio-inner { padding: 14px; }
+    .yt-pip { width: 214px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- Single-row 3-zone Festival Stage Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-crest" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M24 4L40 20L24 44L8 20L24 4Z" stroke="#ffd700" stroke-width="4" fill="#280a44"/>
+        <path d="M14 14L34 34M34 14L14 34" stroke="#2cf6ff" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="24" cy="22" r="5" fill="#ff2e97" stroke="#ffffff" stroke-width="2.5"/>
+      </svg>
+      Honmoon <span>Stage</span>
+    </div>
+    <nav class="topnav" aria-label="Classroom controls">
+      <button class="nav-link" id="navMusic" type="button">Soundtrack</button>
+      <button class="nav-link" id="navTest" type="button">Test &amp; Serial</button>
+      <button class="nav-link" id="navMoves" type="button">Moves &amp; Setup</button>
+      <button class="nav-link" id="navDownload" type="button">Download HTML</button>
+    </nav>
+    <div class="top-actions">
+      <button class="btn" id="btnConnect" type="button">Connect Bridge</button>
+      <button class="btn btn-primary" id="btnStart" type="button">Start Show</button>
+    </div>
+  </header>
+
+  <!-- Unboxed Classroom Status & Quick Controls Strip -->
+  <div class="hud-strip">
+    <div class="hud-meta">
+      <strong id="hudStatus">Ready for dancers</strong>
+      <span class="hud-sep" aria-hidden="true">·</span>
+      <span id="hudReadout" class="mono">IDLE</span>
+      <span class="hud-sep" aria-hidden="true">·</span>
+      <span id="hudSongLabel">HUNTR/X — Golden (123 BPM)</span>
+    </div>
+    <div class="hud-quick">
+      <select class="quick-select" id="quickSong" aria-label="Choose soundtrack">
+        <option value="golden">HUNTR/X — Golden (YouTube · 123 BPM)</option>
+        <option value="sodapop">Saja Boys — Soda Pop (YouTube · 126 BPM)</option>
+        <option value="synth">Offline K-Pop Synth (124 BPM)</option>
+        <option value="custom_yt">Custom YouTube URL…</option>
+        <option value="local">Local Audio File (.mp3 / .wav)…</option>
+      </select>
+      <div class="seg" role="group" aria-label="Difficulty mode">
+        <button type="button" id="modeEasy" class="active">Easy</button>
+        <button type="button" id="modeHard">Hard</button>
+      </div>
+      <button class="btn btn-sm" id="btnMute" type="button">Sound On</button>
+    </div>
+  </div>
+
+  <!-- Widescreen 16:9 Concert Stage Canvas -->
+  <main class="stage-wrap">
+    <canvas id="stage" width="1600" height="820"></canvas>
+
+    <!-- Docked Mini YouTube Player -->
+    <div class="yt-pip" id="ytPip">
+      <div class="yt-pip-head">
+        <span id="ytPipTitle">HUNTR/X — Golden</span>
+        <div>
+          <button type="button" id="btnPipHide">Compact</button>
+        </div>
+      </div>
+      <div class="yt-frame-box" id="ytMount"></div>
+    </div>
+  </main>
+
+  <!-- Collapsible Teacher Studio Drawer -->
+  <section class="studio hidden" id="studio" aria-label="Teacher studio panel">
+    <div class="studio-inner">
+      <div class="studio-head">
+        <div class="studio-tabs" role="tablist">
+          <button class="studio-tab active" data-tab="test" type="button" role="tab">Test &amp; Serial</button>
+          <button class="studio-tab" data-tab="music" type="button" role="tab">Soundtrack &amp; BPM</button>
+          <button class="studio-tab" data-tab="moves" type="button" role="tab">Moves &amp; MakeCode</button>
+        </div>
+        <div class="row">
+          <div class="serial-readout" id="serialLog">Serial: waiting for Bridge micro:bit…</div>
+          <button class="btn btn-sm" id="btnCloseStudio" type="button">Close Panel</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: TEST & SERIAL -->
+      <div class="studio-panel active" id="panel-test">
+        <div class="row">
+          <span class="label">Dancer (1–15)</span>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="row">
+          <span class="label">Trigger Move</span>
+          <button class="mv-btn" data-mv="S" type="button"><span id="lblBtnS">Golden Step</span><span class="mv-code">S / 1</span></button>
+          <button class="mv-btn" data-mv="F" type="button"><span id="lblBtnF">Hair Whip</span><span class="mv-code">F / 2</span></button>
+          <button class="mv-btn" data-mv="L" type="button"><span id="lblBtnL">Wave Glide</span><span class="mv-code">L / 3</span></button>
+          <button class="mv-btn" data-mv="R" type="button">Glide Right<span class="mv-code">R</span></button>
+          <button class="mv-btn" data-mv="B" type="button"><span id="lblBtnB">Demon Strike</span><span class="mv-code">B / 4</span></button>
+        </div>
+        <div class="row">
+          <span class="label">Show Tools</span>
+          <button class="btn btn-sm" id="btnBot" type="button">Demo Dancers: Off</button>
+          <button class="btn btn-sm" id="btnSkip" type="button">Skip Phase</button>
+          <button class="btn btn-sm" id="btnFever" type="button">Trigger Golden Fever</button>
+          <button class="btn btn-sm" id="btnReset" type="button">Reset Scores</button>
+          <button class="btn btn-sm btn-danger" id="btnStop" type="button">Stop Show</button>
+        </div>
+        <div class="row">
+          <span class="label">Simulate Serial</span>
+          <input class="field" id="simSerialInput" type="text" placeholder="e.g. 1,S or 1,1 or 12,2 or 4,4" style="width:240px;" />
+          <button class="btn btn-sm" id="btnSimSerial" type="button">Send Packet</button>
+        </div>
+        <p class="help-note">
+          Click any dancer on stage or pick a number above, then press <kbd>Z</kbd>/<kbd>1</kbd> (Move 1), <kbd>X</kbd>/<kbd>2</kbd> (Move 2), <kbd>←</kbd>/<kbd>→</kbd>/<kbd>3</kbd> (Move 3), or <kbd>C</kbd>/<kbd>4</kbd> (Bonus Strike). Real micro:bits join automatically when sending packets like <code>1,S</code>, <code>1,1</code>, <code>12,F</code>, or <code>12,2</code>.
+        </p>
+      </div>
+
+      <!-- TAB 2: SOUNDTRACK & BPM -->
+      <div class="studio-panel" id="panel-music">
+        <div class="music-grid">
+          <button class="song-card active" data-song="golden" type="button">
+            <span class="song-title">HUNTR/X — Golden</span>
+            <span class="song-meta">YouTube Official Track · 123 BPM · Honmoon Gold</span>
+          </button>
+          <button class="song-card" data-song="sodapop" type="button">
+            <span class="song-title">Saja Boys — Soda Pop</span>
+            <span class="song-meta">YouTube Official Track · 126 BPM · Neon Pop</span>
+          </button>
+          <button class="song-card" data-song="synth" type="button">
+            <span class="song-title">Offline K-Pop Synth</span>
+            <span class="song-meta">Built-In Web Audio Beat · Works 100% Offline</span>
+          </button>
+          <button class="song-card" data-song="local" type="button">
+            <span class="song-title">Local Audio File (.mp3 / .wav)</span>
+            <span class="song-meta" id="localFileMeta">Upload from laptop · Bypasses YouTube filters</span>
+          </button>
+        </div>
+
+        <div class="row">
+          <span class="label">YouTube URL</span>
+          <input class="field field-wide" id="ytUrlInput" type="text" placeholder="Paste any KPop Demon Hunters YouTube link or 11-char ID (e.g. Takedown, How It's Done)" />
+          <button class="btn btn-sm" id="btnLoadYt" type="button">Load Video</button>
+          <button class="btn btn-sm" id="btnTogglePip" type="button">Show Video Preview</button>
+        </div>
+
+        <div class="row">
+          <span class="label">Local Audio</span>
+          <input class="field" id="localAudioInput" type="file" accept="audio/*" />
+          <span class="label" style="min-width:auto;margin-left:8px;">Start At (sec)</span>
+          <input class="field field-num" id="startOffsetInput" type="number" min="0" max="600" step="1" value="0" />
+          <button class="btn btn-sm" id="btnOffsetIntro" type="button">0s Intro</button>
+          <button class="btn btn-sm" id="btnOffsetChorus" type="button">45s Chorus</button>
+        </div>
+
+        <div class="row">
+          <span class="label">Stage BPM</span>
+          <input class="field field-num" id="bpmInput" type="number" min="75" max="190" step="1" value="123" />
+          <button class="btn btn-sm" data-bpm="123" type="button">123 Golden</button>
+          <button class="btn btn-sm" data-bpm="126" type="button">126 Soda Pop</button>
+          <button class="btn btn-sm" data-bpm="140" type="button">140 Takedown</button>
+          <button class="btn btn-sm" data-bpm="160" type="button">160 How It's Done</button>
+          <button class="btn btn-sm" id="btnPreviewMusic" type="button">Test Track</button>
+          <button class="btn btn-sm" id="btnSfxToggle" type="button">Move SFX: On</button>
+        </div>
+
+        <p class="help-note" id="musicHelpNote">
+          Tip: YouTube embeds require an internet connection and work best on web URLs (https/localhost). If your school network blocks YouTube or you open this file offline via <code>file://</code>, select <strong>Local Audio File</strong> or <strong>Offline K-Pop Synth</strong>.
+        </p>
+      </div>
+
+      <!-- TAB 3: MOVES & MAKECODE -->
+      <div class="studio-panel" id="panel-moves">
+        <div class="protocol-grid">
+          <div class="proto-box">
+            <h4>Move 1 · Codes: S or 1</h4>
+            <label>Stage Display Name
+              <input class="field" id="nameMoveS" type="text" value="Golden Step" maxlength="20" />
+            </label>
+            <p class="help-note">Shuffle phase. Sends <code>ID,S</code> or <code>ID,1</code> to build power, streaks, and golden sparks.</p>
+          </div>
+          <div class="proto-box">
+            <h4>Move 2 · Codes: F or 2</h4>
+            <label>Stage Display Name
+              <input class="field" id="nameMoveF" type="text" value="Hair Whip" maxlength="20" />
+            </label>
+            <p class="help-note">Timing ring phase. Sends <code>ID,F</code> or <code>ID,2</code> for airborne whip + star slash.</p>
+          </div>
+          <div class="proto-box">
+            <h4>Move 3 · Codes: L or 3 (or R)</h4>
+            <label>Stage Display Name
+              <input class="field" id="nameMoveL" type="text" value="Wave Glide" maxlength="20" />
+            </label>
+            <p class="help-note">Balance phase. Sends <code>ID,L</code> or <code>ID,3</code> (plus optional <code>R</code>) to skate &amp; stay centered.</p>
+          </div>
+          <div class="proto-box">
+            <h4>Move 4 (Optional) · Codes: B or 4</h4>
+            <label>Stage Display Name
+              <input class="field" id="nameMoveB" type="text" value="Demon Strike" maxlength="20" />
+            </label>
+            <p class="help-note">Freestyle bonus anytime! Sends <code>ID,B</code> or <code>ID,4</code> for confetti, pose burst, and Honmoon charge.</p>
+          </div>
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <p class="help-note">
+            <strong>MakeCode Packet Formats:</strong> Letters work with or without commas (<code>1S</code>, <code>1,S</code>, <code>12,F</code>, <code>P4:L</code>). Numbers use any separator (<code>1,1</code>, <code>1,2</code>, <code>1,3</code>, <code>1,4</code>, <code>12:2</code>) so dancer IDs 10–15 stay unambiguous.
+          </p>
+          <button class="btn btn-primary btn-sm" id="btnDownload2" type="button">Download Standalone index.html</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Encore Scoreboard Modal -->
+  <div class="overlay hidden" id="ovResults" role="dialog" aria-modal="true" aria-labelledby="resHeading">
+    <div class="res-card">
+      <div class="res-head">
+        <div>
+          <h2 id="resHeading">Encore!</h2>
+          <p class="res-sub" id="resSummary"></p>
+          <div class="res-stats" id="resStats"></div>
+        </div>
+      </div>
+      <table class="res-table" id="resTable"></table>
+      <div class="res-actions">
+        <button class="btn" id="btnCloseRes" type="button">Back to Stage</button>
+        <button class="btn btn-primary" id="btnAgain" type="button">Dance Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="localAudioEl" preload="auto"></audio>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== CONSTANTS & CONFIG ====================
+  const N = 15;
+  // High-voltage KPop Demon Hunters palette: electric gold, neon white, hot magenta, spirit cyan, ultraviolet
+  const COLS = [
+    '#ffd700', '#ff2e97', '#2cf6ff', '#ffffff', '#c084fc',
+    '#ffe033', '#ff5db1', '#00e5ff', '#f8e7a0', '#a855f7',
+    '#ffd166', '#ff4d8d', '#67e8f9', '#fff4c2', '#d4af37'
+  ];
+
+  const SONGS = {
+    golden: {
+      id: 'golden',
+      title: 'HUNTR/X — Golden',
+      source: 'youtube',
+      ytId: 'yebNIHKAC4A',
+      bpm: 123,
+      chorusSec: 45,
+      accent: '#ffd700',
+      accent2: '#ff2e97'
+    },
+    sodapop: {
+      id: 'sodapop',
+      title: 'Saja Boys — Soda Pop',
+      source: 'youtube',
+      ytId: '983bBbJx0Mk',
+      bpm: 126,
+      chorusSec: 32,
+      accent: '#2cf6ff',
+      accent2: '#ff2e97'
+    },
+    synth: {
+      id: 'synth',
+      title: 'Offline K-Pop Synth',
+      source: 'synth',
+      ytId: '',
+      bpm: 124,
+      chorusSec: 0,
+      accent: '#ffd700',
+      accent2: '#2cf6ff'
+    },
+    custom_yt: {
+      id: 'custom_yt',
+      title: 'Custom YouTube Track',
+      source: 'youtube',
+      ytId: 'yebNIHKAC4A',
+      bpm: 130,
+      chorusSec: 0,
+      accent: '#ffd700',
+      accent2: '#c084fc'
+    },
+    local: {
+      id: 'local',
+      title: 'Local Audio File',
+      source: 'local',
+      ytId: '',
+      bpm: 124,
+      chorusSec: 0,
+      accent: '#ffd700',
+      accent2: '#ff2e97'
+    }
+  };
+
+  const MOVE_NAMES = {
+    S: 'Golden Step',
+    F: 'Hair Whip',
+    L: 'Wave Glide',
+    R: 'Glide Right',
+    B: 'Demon Strike',
+    C: 'Level'
+  };
+
+  const PHASES = [
+    { id: 'shuffle', dur: 6.5, getLabel: () => MOVE_NAMES.S.toUpperCase(), getHint: () => `Send S or 1 on your micro:bit to charge ${MOVE_NAMES.S}!` },
+    { id: 'prep',    dur: 1.2, getLabel: () => 'GET READY',                getHint: () => `Hold steady… hit ${MOVE_NAMES.F} (F or 2) when the golden ring locks!` },
+    { id: 'flip',    dur: 2.0, getLabel: () => MOVE_NAMES.F.toUpperCase(), getHint: () => `NOW! Do ${MOVE_NAMES.F} (F or 2) on the beat!` },
+    { id: 'glide',   dur: 6.3, getLabel: () => MOVE_NAMES.L.toUpperCase(), getHint: () => `Send L or 3 to surf the stage and hold your balance!` },
+    { id: 'rest',    dur: 1.8, getLabel: () => 'ENCORE POSE!',             getHint: () => `Bonus time! Send B or 4 for ${MOVE_NAMES.B} flair!` }
+  ];
+  const CYCLE = PHASES.reduce((sum, p) => sum + p.dur, 0);
+  const ROUNDS = 5;
+  const COUNTIN = 3;
+  const NUDGE = 0.30;
+
+  const MODES = {
+    easy: { name: 'Easy', perfect: 0.65, zone: 0.56, drift: 0.62, shuffleBase: 3 },
+    hard: { name: 'Hard', perfect: 0.36, zone: 0.36, drift: 1.02, shuffleBase: 5 }
+  };
+
+  // ==================== DOM REFS ====================
+  const $ = id => document.getElementById(id);
+  const cv = $('stage');
+  const g = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const X0 = W * 0.068, X1 = W * 0.932;
+  const FEET = 550;
+  const colX = i => X0 + i * (X1 - X0) / (N - 1);
+
+  // ==================== STATE ====================
+  let mode = 'easy';
+  let state = 'idle'; // idle | countdown | playing | results
+  let bpm = SONGS.golden.bpm;
+  let beatSec = 60 / bpm;
+  let activeSongKey = 'golden';
+  let startOffsetSec = 0;
+  let muted = false;
+  let sfxEnabled = true;
+
+  let t0 = 0;
+  let gt = -COUNTIN;
+  let curKey = '';
+  let cur = phaseAt(0);
+  let prevCur = cur;
+  let nextBeat = 0;
+
+  let players = {};
+  let selected = 1;
+  let hasLeftRightInput = {};
+
+  // Cooperative class Honmoon Shield & Golden Fever
+  let honmoon = 0; // 0..100
+  let feverTime = 0; // remaining seconds
+  let feverCount = 0;
+  let stageShake = 0;
+
+  // Particles & FX pools
+  const particles = [];
+  const slashes = [];
+
+  // Demo bots
+  let bot = false;
+  let botTimer = null;
+  let botState = {};
+
+  // Web Serial
+  let port = null;
+  let reader = null;
+  let keepReading = false;
+
+  // Audio engines
+  let actx = null;
+  let masterGain = null;
+  let synthGain = null;
+  let sfxGain = null;
+  let localAudioUrl = '';
+  let localAudioName = '';
+  const localAudioEl = $('localAudioEl');
+
+  // YouTube IFrame API
+  let ytApiLoaded = false;
+  let ytApiLoading = false;
+  let ytReady = false;
+  let ytIsPlaying = false;
+  let ytPlayer = null;
+  let ytIframeEl = null;
+  let ytLoadedId = '';
+  let ytPendingId = SONGS.golden.ytId;
+  let ytPendingPlay = false;
+  let ytCompact = false;
+  let ytCheckTimer = null;
+  let previewingMusic = false;
+  let synthPreviewTimer = null;
+  let synthPreviewBeat = 0;
+
+  // ==================== HELPERS ====================
+  function isLight(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 195;
+  }
+
+  function newPlayer(id) {
+    return {
+      id,
+      col: COLS[id - 1],
+      sShuffle: 0, sFlip: 0, sGlide: 0, sBonus: 0,
+      shuffles: 0, target: 4, power: 0, speed: 0.22,
+      streak: 0, bestStreak: 0,
+      flipped: false, flipRes: '', flipAnim: -1,
+      bal: 0, fall: 0, waveFalls: 0, totalFalls: 0,
+      shuffleT: Math.random() * 6,
+      shufT: 0, glideT: 0, glideDir: 1, glidePhase: Math.random() * 6,
+      bonusAnim: -1, lastBonusAt: -10,
+      lean: 0, squash: 0,
+      hairAngle: Math.PI * 1.15, hairVel: 0,
+      flash: 0, msg: '', msgCol: '#ffffff', msgT: 0, lastTxt: ''
+    };
+  }
+
+  const totalScore = p => Math.round(p.sShuffle + p.sFlip + p.sGlide + p.sBonus);
+
+  function resetScores() {
+    for (const id in players) players[id] = newPlayer(Number(id));
+    hasLeftRightInput = {};
+    honmoon = 0;
+    feverTime = 0;
+    feverCount = 0;
+  }
+
+  function phaseAt(tt) {
+    const w = Math.max(0, Math.floor(tt / CYCLE));
+    let r = Math.max(0, tt - w * CYCLE);
+    for (let i = 0; i < PHASES.length; i++) {
+      if (r < PHASES[i].dur) return { wave: w, idx: i, t: r, ph: PHASES[i] };
+      r -= PHASES[i].dur;
+    }
+    const last = PHASES.length - 1;
+    return { wave: w, idx: last, t: PHASES[last].dur, ph: PHASES[last] };
+  }
+
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.style.display = 'none'; }, 3800);
+  }
+
+  function addHonmoon(amount) {
+    if (feverTime > 0) return;
+    honmoon = Math.min(100, honmoon + amount);
+    if (honmoon >= 100) {
+      triggerFever();
+    }
+  }
+
+  function triggerFever() {
+    feverTime = 8.5;
+    honmoon = 100;
+    feverCount++;
+    stageShake = 0.45;
+    sfx('fever');
+    // Burst gold & rose confetti across the concert arena
+    for (let i = 0; i < 65; i++) {
+      spawnParticle(
+        W * 0.1 + Math.random() * W * 0.8,
+        120 + Math.random() * 140,
+        (Math.random() - 0.5) * 260,
+        -80 - Math.random() * 180,
+        i % 3 === 0 ? '#f5c842' : i % 3 === 1 ? '#f43f8e' : '#38bdf8',
+        6 + Math.random() * 5,
+        1.6 + Math.random() * 1.1,
+        'confetti'
+      );
+    }
+  }
+
+  function spawnParticle(x, y, vx, vy, col, size, life, kind = 'spark') {
+    if (particles.length > 260) particles.shift();
+    particles.push({ x, y, vx, vy, col, size, life, maxLife: life, kind, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 9 });
+  }
+
+  function spawnSlash(x, y, col, radius = 64) {
+    slashes.push({ x, y, col, r: radius, t: 0, dur: 0.48, angle: -0.7 + Math.random() * 0.6 });
+  }
+
+  // ==================== WEB AUDIO (K-POP SYNTH + FX) ====================
+  function ensureAudio() {
+    if (!actx) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        actx = new AC();
+        masterGain = actx.createGain();
+        masterGain.gain.value = muted ? 0 : 0.85;
+        masterGain.connect(actx.destination);
+
+        synthGain = actx.createGain();
+        synthGain.gain.value = 0.72;
+        synthGain.connect(masterGain);
+
+        sfxGain = actx.createGain();
+        sfxGain.gain.value = sfxEnabled ? 0.8 : 0;
+        sfxGain.connect(masterGain);
+      } catch (e) {
+        actx = null;
+      }
+    }
+    if (actx && actx.state === 'suspended') actx.resume();
+  }
+
+  function tone(freq, t, dur, type, vol, slideTo, bus) {
+    if (!actx) return;
+    t = Math.max(t, actx.currentTime);
+    const o = actx.createOscillator();
+    const gn = actx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+    gn.gain.setValueAtTime(0.0001, t);
+    gn.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.012);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(gn);
+    gn.connect(bus || sfxGain);
+    o.start(t);
+    o.stop(t + dur + 0.04);
+  }
+
+  function noise(t, dur, vol, hp, bus) {
+    if (!actx) return;
+    t = Math.max(t, actx.currentTime);
+    const len = Math.max(1, Math.floor(actx.sampleRate * dur));
+    const buf = actx.createBuffer(1, len, actx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = actx.createBufferSource();
+    src.buffer = buf;
+    const f = actx.createBiquadFilter();
+    f.type = 'highpass';
+    f.frequency.value = hp;
+    const gn = actx.createGain();
+    gn.gain.value = vol;
+    src.connect(f);
+    f.connect(gn);
+    gn.connect(bus || sfxGain);
+    src.start(t);
+  }
+
+  // Energetic K-Pop synth progression (F#m - D - A - E feel)
+  const KPOP_ROOTS = [185.0, 146.83, 220.0, 164.81];
+  const KPOP_CHORDS = [
+    [1, 1.189, 1.498, 2],
+    [1, 1.26, 1.498, 2],
+    [1, 1.26, 1.498, 2],
+    [1, 1.26, 1.498, 1.888]
+  ];
+
+  function isUsingExternalMusic() {
+    const s = SONGS[activeSongKey];
+    if (!s) return false;
+    if (s.source === 'local' && localAudioUrl && !localAudioEl.paused) return true;
+    if (s.source === 'youtube' && ytIsPlaying && window.location.protocol !== 'file:') return true;
+    return false;
+  }
+
+  function scheduleBeat(b) {
+    if (!actx) return;
+    const bt = b * beatSec;
+    const at = actx.currentTime + (bt - gt);
+    if (at < actx.currentTime - 0.05) return;
+
+    const phId = bt < 0 ? 'count' : phaseAt(bt).ph.id;
+    // Countdown clicks always play cleanly even with external songs
+    if (phId === 'count') {
+      tone(b === -1 ? 880 : 660, at, 0.1, 'triangle', 0.22, null, sfxGain);
+      return;
+    }
+
+    // Only synthesize full K-Pop backing track when synth mode is chosen OR external audio isn't active
+    if (isUsingExternalMusic()) return;
+
+    const barIdx = (((b % 16) + 16) % 16) >> 2;
+    const root = KPOP_ROOTS[barIdx];
+    const chord = KPOP_CHORDS[barIdx];
+
+    // Punchy K-Pop kick
+    if (phId !== 'prep') {
+      tone(145, at, 0.14, 'sine', phId === 'glide' ? 0.55 : 0.85, 42, synthGain);
+    }
+    // Crisp offbeat hi-hat
+    noise(at + beatSec * 0.5, 0.045, 0.18, 7500, synthGain);
+    // Snappy clap on beats 2 & 4
+    if (b % 2 === 1 && phId !== 'prep') {
+      noise(at, 0.11, 0.28, 1900, synthGain);
+    }
+    // Driving octave bassline
+    tone(root / 2, at, beatSec * 0.42, 'sawtooth', 0.16, null, synthGain);
+    tone(root, at + beatSec * 0.5, beatSec * 0.38, 'sawtooth', 0.12, null, synthGain);
+
+    // Phase-specific melodic hooks
+    if (phId === 'shuffle' || feverTime > 0) {
+      // Bright synth stab hook
+      const stabNote = chord[b % chord.length] * root * 2;
+      tone(stabNote, at + beatSec * 0.75, 0.11, 'square', 0.055, null, synthGain);
+    }
+    if (phId === 'glide' || phId === 'rest' || feverTime > 0) {
+      // Shimmering K-Pop arpeggio
+      chord.forEach((m, i) => {
+        tone(root * 2 * m, at + i * (beatSec / 4), beatSec * 0.26, 'triangle', 0.065, null, synthGain);
+      });
+    }
+    if (phId === 'flip') {
+      tone(root * 4, at, 0.14, 'triangle', 0.13, null, synthGain);
+    }
+  }
+
+  function scheduleBeats() {
+    if (!actx) return;
+    while (nextBeat * beatSec < gt + 0.35) {
+      scheduleBeat(nextBeat);
+      nextBeat++;
+    }
+  }
+
+  function sfx(kind) {
+    if (!actx || !sfxEnabled || muted) return;
+    const t = actx.currentTime;
+    if (kind === 'shuffle') {
+      noise(t, 0.045, 0.22, 4200, sfxGain);
+      tone(340, t, 0.055, 'triangle', 0.11, 460, sfxGain);
+    } else if (kind === 'perfect') {
+      [740, 1108, 1480, 1864].forEach((f, i) => tone(f, t + i * 0.045, 0.22, 'triangle', 0.26, null, sfxGain));
+    } else if (kind === 'good') {
+      tone(660, t, 0.15, 'triangle', 0.22, 880, sfxGain);
+    } else if (kind === 'swoosh') {
+      tone(280, t, 0.24, 'sawtooth', 0.1, 1280, sfxGain);
+    } else if (kind === 'nudge') {
+      tone(540, t, 0.07, 'sine', 0.1, 660, sfxGain);
+    } else if (kind === 'bonus') {
+      [587, 880, 1175].forEach((f, i) => tone(f, t + i * 0.04, 0.18, 'triangle', 0.22, null, sfxGain));
+    } else if (kind === 'fall') {
+      tone(290, t, 0.42, 'sawtooth', 0.18, 65, sfxGain);
+      noise(t, 0.28, 0.18, 700, sfxGain);
+    } else if (kind === 'round') {
+      [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.06, 0.22, 'triangle', 0.2, null, sfxGain));
+    } else if (kind === 'fever') {
+      [587, 740, 880, 1175, 1480].forEach((f, i) => tone(f, t + i * 0.055, 0.34, 'triangle', 0.28, null, sfxGain));
+    }
+  }
+
+  // ==================== HYBRID MUSIC ENGINE (YOUTUBE + LOCAL + SYNTH) ====================
+  function parseYoutubeId(input) {
+    const str = (input || '').trim();
+    if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
+    try {
+      const u = new URL(str);
+      if (u.hostname.includes('youtu.be')) {
+        const id = u.pathname.replace(/^\//, '').slice(0, 11);
+        if (/^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
+      }
+      const v = u.searchParams.get('v');
+      if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+      const m = u.pathname.match(/\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})/);
+      if (m) return m[1];
+    } catch (_) {
+      const m = str.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+      if (m) return m[1];
+    }
+    return '';
+  }
+
+  function buildYtEmbedUrl(videoId, startSec, autoplay) {
+    const params = new URLSearchParams({
+      enablejsapi: '1',
+      playsinline: '1',
+      rel: '0',
+      modestbranding: '1',
+      controls: '1',
+      autoplay: autoplay ? '1' : '0'
+    });
+    if (startSec > 0) params.set('start', String(Math.floor(startSec)));
+    if (window.location.origin && window.location.origin !== 'null') {
+      params.set('origin', window.location.origin);
+    }
+    return `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+  }
+
+  function mountYtIframe(videoId, startSec, autoplay) {
+    if (!videoId || window.location.protocol === 'file:') return;
+    ytPendingId = videoId;
+    ytLoadedId = videoId;
+    ytReady = false;
+    ytIsPlaying = false;
+    if (ytPlayer) {
+      try { ytPlayer.destroy(); } catch (_) {}
+      ytPlayer = null;
+    }
+    const mount = $('ytMount');
+    mount.innerHTML = '';
+    const iframe = document.createElement('iframe');
+    iframe.id = 'ytIframe';
+    iframe.title = 'KPop Demon Hunters Soundtrack Player';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allowFullscreen = true;
+    iframe.src = buildYtEmbedUrl(videoId, startSec, autoplay);
+    mount.appendChild(iframe);
+    ytIframeEl = iframe;
+    if (ytApiLoaded && window.YT && window.YT.Player) {
+      attachYtApi();
+    } else {
+      ensureYoutubeApi();
+    }
+  }
+
+  function attachYtApi() {
+    if (!ytIframeEl || !window.YT || !window.YT.Player) return;
+    if (ytPlayer) return;
+    ytPlayer = new window.YT.Player('ytIframe', {
+      events: {
+        onReady: () => {
+          ytReady = true;
+          try {
+            if (muted) ytPlayer.mute();
+            else { ytPlayer.unMute(); ytPlayer.setVolume(90); }
+          } catch (_) {}
+          if (ytPendingPlay) {
+            ytPendingPlay = false;
+            try {
+              if (startOffsetSec > 0) ytPlayer.seekTo(startOffsetSec, true);
+              ytPlayer.playVideo();
+            } catch (_) {}
+          }
+        },
+        onStateChange: e => {
+          // 1 = PLAYING, 3 = BUFFERING
+          ytIsPlaying = (e.data === 1 || e.data === 3);
+          if (e.data === 1) {
+            $('ytPip').classList.remove('needs-click');
+            const s = SONGS[activeSongKey];
+            if (s) $('ytPipTitle').textContent = s.title;
+            clearTimeout(ytCheckTimer);
+          }
+        },
+        onError: e => {
+          ytIsPlaying = false;
+          const code = e && e.data;
+          if (code === 101 || code === 150) {
+            toast('That YouTube video has embedding disabled — try another URL, MP3 upload, or Offline Synth.');
+          } else {
+            toast(`YouTube player error (${code || 'blocked'}) — Offline K-Pop Synth will play as backup.`);
+          }
+        }
+      }
+    });
+  }
+
+  function ensureYoutubeApi() {
+    if (window.location.protocol === 'file:') return;
+    if (ytApiLoaded && window.YT && window.YT.Player) {
+      attachYtApi();
+      return;
+    }
+    if (ytApiLoading) return;
+    ytApiLoading = true;
+    window.onYouTubeIframeAPIReady = () => {
+      ytApiLoaded = true;
+      attachYtApi();
+    };
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    tag.async = true;
+    document.head.appendChild(tag);
+  }
+
+  function sendYtCommand(func, args) {
+    try {
+      if (ytIframeEl && ytIframeEl.contentWindow) {
+        ytIframeEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || '' }), '*');
+      }
+    } catch (_) {}
+  }
+
+  function updatePipVisibility() {
+    const pip = $('ytPip');
+    const s = SONGS[activeSongKey];
+    const isYt = s && s.source === 'youtube' && window.location.protocol !== 'file:';
+    if (!isYt) {
+      pip.classList.add('hidden-pip');
+      pip.classList.remove('compact', 'needs-click');
+      $('btnTogglePip').textContent = 'Compact Video';
+    } else {
+      pip.classList.remove('hidden-pip');
+      pip.classList.toggle('compact', ytCompact);
+      if (!pip.classList.contains('needs-click')) {
+        $('ytPipTitle').textContent = s.title;
+      }
+      $('btnPipHide').textContent = ytCompact ? 'Expand' : 'Compact';
+      $('btnTogglePip').textContent = ytCompact ? 'Expand Video' : 'Compact Video';
+    }
+  }
+
+  function startMusic() {
+    const s = SONGS[activeSongKey];
+    if (!s) return;
+    if (s.source === 'local' && localAudioUrl) {
+      localAudioEl.currentTime = startOffsetSec;
+      localAudioEl.volume = muted ? 0 : 0.9;
+      localAudioEl.play().catch(() => {
+        toast('Click Test Track or Start Show again to allow browser audio playback.');
+      });
+      return;
+    }
+    if (s.source === 'youtube') {
+      if (window.location.protocol === 'file:') {
+        toast('YouTube requires https/localhost — playing Offline K-Pop Synth (or upload an MP3).');
+        return;
+      }
+      ytPendingId = s.ytId;
+      updatePipVisibility();
+      if (ytPlayer && ytReady && ytLoadedId === s.ytId) {
+        try {
+          if (muted) ytPlayer.mute();
+          else { ytPlayer.unMute(); ytPlayer.setVolume(90); }
+          ytPlayer.seekTo(startOffsetSec, true);
+          ytPlayer.playVideo();
+        } catch (_) {}
+      } else {
+        // Reload iframe directly with autoplay=1 inside the user click gesture!
+        ytPendingPlay = true;
+        mountYtIframe(s.ytId, startOffsetSec, true);
+        sendYtCommand('playVideo');
+      }
+      // If browser blocks cross-origin iframe autoplay, prompt user clearly on the mini-player
+      clearTimeout(ytCheckTimer);
+      ytCheckTimer = setTimeout(() => {
+        if (!ytIsPlaying && (state === 'countdown' || state === 'playing' || previewingMusic) && SONGS[activeSongKey].source === 'youtube') {
+          $('ytPip').classList.add('needs-click');
+          $('ytPipTitle').textContent = 'Click ▶ below to start audio';
+        }
+      }, 2200);
+      return;
+    }
+    if (s.source === 'synth') {
+      if (previewingMusic && state === 'idle') {
+        stopSynthPreview();
+        synthPreviewBeat = 0;
+        const playPreviewStep = () => {
+          if (!actx || !previewingMusic || state !== 'idle') { stopSynthPreview(); return; }
+          const b = synthPreviewBeat++;
+          const at = actx.currentTime + 0.03;
+          const barIdx = (((b % 16) + 16) % 16) >> 2;
+          const root = KPOP_ROOTS[barIdx];
+          const chord = KPOP_CHORDS[barIdx];
+          tone(145, at, 0.14, 'sine', 0.8, 42, synthGain);
+          noise(at + beatSec * 0.5, 0.045, 0.16, 7500, synthGain);
+          if (b % 2 === 1) noise(at, 0.11, 0.25, 1900, synthGain);
+          tone(root / 2, at, beatSec * 0.42, 'sawtooth', 0.15, null, synthGain);
+          tone(root, at + beatSec * 0.5, beatSec * 0.38, 'sawtooth', 0.11, null, synthGain);
+          chord.forEach((m, i) => tone(root * 2 * m, at + i * (beatSec / 4), beatSec * 0.24, 'triangle', 0.06, null, synthGain));
+        };
+        playPreviewStep();
+        synthPreviewTimer = setInterval(playPreviewStep, beatSec * 1000);
+      }
+      return;
+    }
+  }
+
+  function stopSynthPreview() {
+    if (synthPreviewTimer) {
+      clearInterval(synthPreviewTimer);
+      synthPreviewTimer = null;
+    }
+  }
+
+  function stopMusic() {
+    previewingMusic = false;
+    ytIsPlaying = false;
+    ytPendingPlay = false;
+    clearTimeout(ytCheckTimer);
+    $('ytPip').classList.remove('needs-click');
+    stopSynthPreview();
+    $('btnPreviewMusic').textContent = 'Test Track';
+    try { localAudioEl.pause(); } catch (_) {}
+    try {
+      if (ytPlayer && ytReady) ytPlayer.pauseVideo();
+      else sendYtCommand('pauseVideo');
+    } catch (_) {}
+  }
+
+  function setBpm(val) {
+    const num = Math.max(75, Math.min(190, Math.round(Number(val) || 123)));
+    bpm = num;
+    beatSec = 60 / bpm;
+    $('bpmInput').value = String(bpm);
+    const s = SONGS[activeSongKey];
+    if (s) s.bpm = bpm;
+    updateSongLabels();
+  }
+
+  function updateSongLabels() {
+    const s = SONGS[activeSongKey] || SONGS.golden;
+    const title = s.id === 'local' && localAudioName ? localAudioName : s.title;
+    $('hudSongLabel').textContent = `${title} (${bpm} BPM)`;
+    $('quickSong').value = activeSongKey;
+    document.querySelectorAll('.song-card').forEach(el => {
+      el.classList.toggle('active', el.dataset.song === activeSongKey);
+    });
+  }
+
+  function selectSong(key, silent) {
+    if (!SONGS[key]) return;
+    stopMusic();
+    activeSongKey = key;
+    const s = SONGS[key];
+    setBpm(s.bpm);
+    if (s.source === 'youtube' && s.ytId && window.location.protocol !== 'file:') {
+      ytPendingId = s.ytId;
+      if (ytPlayer && ytReady) {
+        ytLoadedId = s.ytId;
+        try { ytPlayer.cueVideoById({ videoId: s.ytId, startSeconds: startOffsetSec }); } catch (_) { mountYtIframe(s.ytId, startOffsetSec, false); }
+      } else {
+        mountYtIframe(s.ytId, startOffsetSec, false);
+      }
+    }
+    updatePipVisibility();
+    updateSongLabels();
+    if (!silent) {
+      if (key === 'local' && !localAudioUrl) {
+        openStudioTab('music');
+        toast('Choose an .mp3 or .wav file below to play offline.');
+      } else if (key === 'custom_yt') {
+        openStudioTab('music');
+        $('ytUrlInput').focus();
+      } else {
+        toast(`Selected: ${s.title} (${bpm} BPM)`);
+      }
+    }
+  }
+
+  // ==================== GAME FLOW ====================
+  function startShow() {
+    ensureAudio();
+    stopMusic();
+    resetScores();
+    state = 'countdown';
+    t0 = performance.now();
+    gt = -COUNTIN;
+    curKey = '';
+    nextBeat = Math.ceil(-COUNTIN / beatSec);
+    $('ovResults').classList.add('hidden');
+    $('btnStart').textContent = 'Stop Show';
+    $('btnStart').classList.remove('btn-primary');
+    $('btnStart').classList.add('btn-danger');
+    // Launch soundtrack synchronously inside the user click gesture so Chrome allows YouTube & audio playback!
+    startMusic();
+    if (bot) startBot();
+  }
+
+  function stopShow() {
+    state = 'idle';
+    stopBot();
+    stopMusic();
+    $('ovResults').classList.add('hidden');
+    $('btnStart').textContent = 'Start Show';
+    $('btnStart').classList.add('btn-primary');
+    $('btnStart').classList.remove('btn-danger');
+  }
+
+  function finishShow() {
+    state = 'results';
+    stopBot();
+    stopMusic();
+    sfx('fever');
+    $('btnStart').textContent = 'Start Show';
+    $('btnStart').classList.add('btn-primary');
+    $('btnStart').classList.remove('btn-danger');
+
+    const rows = Object.values(players).sort((a, b) => totalScore(b) - totalScore(a));
+    $('resSummary').textContent = rows.length
+      ? `Star of the Stage: Dancer ${rows[0].id} with ${totalScore(rows[0])} points!`
+      : 'No dancers joined this round.';
+    $('resStats').textContent = `Active dancers: ${rows.length} · Golden Fevers unlocked: ${feverCount} · Mode: ${MODES[mode].name}`;
+
+    $('resTable').innerHTML =
+      `<tr><th>#</th><th>Dancer</th><th class="num">${escapeHtml(MOVE_NAMES.S)}</th><th class="num">${escapeHtml(MOVE_NAMES.F)}</th><th class="num">${escapeHtml(MOVE_NAMES.L)}</th><th class="num">Bonus</th><th class="num">Stumbles</th><th class="num">Total</th></tr>` +
+      (rows.length
+        ? rows.map((p, i) => `
+          <tr>
+            <td class="mono">${i + 1}</td>
+            <td><span class="dancer-swatch" style="background:${p.col}"></span>Dancer ${p.id}</td>
+            <td class="num">${Math.round(p.sShuffle)}</td>
+            <td class="num">${Math.round(p.sFlip)}</td>
+            <td class="num">${Math.round(p.sGlide)}</td>
+            <td class="num">${Math.round(p.sBonus)}</td>
+            <td class="num">${p.totalFalls}</td>
+            <td class="num" style="color:#f5c842;font-weight:800">${totalScore(p)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="8" style="text-align:center;color:#94a3b8;padding:18px">Send moves from a micro:bit or use Test &amp; Serial to dance!</td></tr>');
+
+    $('ovResults').classList.remove('hidden');
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function say(p, text, col) {
+    p.msg = text;
+    p.msgCol = col || '#ffffff';
+    p.msgT = 1;
+  }
+
+  function startPhase(c) {
+    for (const id in players) {
+      const p = players[id];
+      const m = MODES[mode];
+      if (c.ph.id === 'shuffle') {
+        p.shuffles = 0;
+        p.target = m.shuffleBase + c.wave;
+        p.flipped = false;
+        p.flipRes = '';
+        p.flipAnim = -1;
+        p.power = 0;
+        p.bal = 0;
+        p.fall = 0;
+      } else if (c.ph.id === 'glide') {
+        p.bal = (Math.random() < 0.5 ? -1 : 1) * (0.16 + Math.random() * 0.24);
+        p.fall = 0;
+        p.waveFalls = 0;
+      } else if (c.ph.id === 'rest') {
+        say(p, `ROUND ${c.wave + 1} CLEAR`, '#f5c842');
+      }
+    }
+    if (c.ph.id === 'rest') sfx('round');
+    if (c.ph.id === 'flip') sfx('swoosh');
+  }
+
+  function endPhase(c) {
+    for (const id in players) {
+      const p = players[id];
+      if (c.ph.id === 'flip' && !p.flipped) {
+        p.flipRes = 'miss';
+        p.streak = 0;
+        say(p, 'MISSED', '#94a3b8');
+      }
+      if (c.ph.id === 'glide' && p.waveFalls === 0) {
+        const mult = feverTime > 0 ? 1.5 : 1;
+        const pts = Math.round(100 * mult);
+        p.sGlide += pts;
+        addHonmoon(6);
+        say(p, `CLEAN +${pts}`, '#38bdf8');
+      }
+    }
+  }
+
+  function stumble(p) {
+    p.fall = gt + 1.25;
+    p.totalFalls++;
+    p.waveFalls++;
+    p.streak = 0;
+    say(p, 'WHOA!', '#fda4af');
+    sfx('fall');
+  }
+
+  // ==================== MOVE HANDLER (S/F/L/R/B/C + 1/2/3/4) ====================
+  function handleMove(pid, mv) {
+    pid = Number(pid);
+    if (!(pid >= 1 && pid <= N) || !MOVE_NAMES[mv]) return;
+    if (!players[pid]) players[pid] = newPlayer(pid);
+
+    const p = players[pid];
+    const px = colX(pid - 1);
+    if (mv === 'R') hasLeftRightInput[pid] = true;
+
+    p.flash = 1;
+    p.lastTxt = MOVE_NAMES[mv];
+    p.squash = 0.28;
+
+    // Immediate stage animation & celebratory particles even in idle!
+    if (mv === 'S') {
+      p.shufT = 0.72;
+      p.shuffleT += 1.85;
+      p.hairVel += (Math.random() < 0.5 ? -1 : 1) * 5.5;
+      for (let i = 0; i < 6; i++) {
+        spawnParticle(px + (Math.random() - 0.5) * 34, FEET - 4, (Math.random() - 0.5) * 140, -50 - Math.random() * 110, i % 2 ? '#f5c842' : p.col, 4 + Math.random() * 3, 0.45 + Math.random() * 0.25, 'spark');
+      }
+    } else if (mv === 'F') {
+      p.flipAnim = 0;
+      p.hairVel += 16;
+      spawnSlash(px, FEET - 86, '#f5c842', 64);
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        spawnParticle(px, FEET - 86, Math.cos(a) * 130, Math.sin(a) * 110 - 40, i % 2 ? '#f5c842' : '#f43f8e', 5, 0.55, 'star');
+      }
+    } else if (mv === 'L' || mv === 'R') {
+      p.glideT = 0.85;
+      p.glideDir = mv === 'R' ? 1 : (hasLeftRightInput[pid] ? -1 : (Math.sin(performance.now() / 240) >= 0 ? 1 : -1));
+      p.hairVel -= p.glideDir * 7;
+      for (let i = 0; i < 5; i++) {
+        spawnParticle(px - p.glideDir * 14, FEET - 28 - Math.random() * 55, -p.glideDir * (60 + Math.random() * 70), (Math.random() - 0.5) * 30, i % 2 ? '#38bdf8' : p.col, 5, 0.5, 'ribbon');
+      }
+    } else if (mv === 'B') {
+      p.bonusAnim = 0;
+      p.hairVel += 12;
+      spawnSlash(px, FEET - 76, '#f43f8e', 74);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        spawnParticle(px, FEET - 76, Math.cos(a) * 150, Math.sin(a) * 150 - 30, i % 3 === 0 ? '#f5c842' : i % 3 === 1 ? '#f43f8e' : '#38bdf8', 5.5, 0.68, 'confetti');
+      }
+    } else if (mv === 'C') {
+      p.glideT = 0;
+    }
+
+    if (mv === 'C' || state !== 'playing') return;
+
+    const c = cur;
+    const phId = c.ph.id;
+    const mult = feverTime > 0 ? 1.5 : 1;
+
+    if (mv === 'B') {
+      // Bonus Freestyle Strike works anytime with a 1.5s cooldown, extra points in Encore/Rest!
+      if (gt - p.lastBonusAt < 1.5) return;
+      p.lastBonusAt = gt;
+      const base = phId === 'rest' ? 75 : 35;
+      const pts = Math.round(base * mult);
+      p.sBonus += pts;
+      p.streak++;
+      p.bestStreak = Math.max(p.bestStreak, p.streak);
+      addHonmoon(phId === 'rest' ? 8 : 5);
+      say(p, `${phId === 'rest' ? 'ENCORE' : 'STRIKE'} +${pts}`, '#f43f8e');
+      sfx('bonus');
+      return;
+    }
+
+    if (mv === 'S') {
+      if (phId !== 'shuffle') return;
+      p.shuffles++;
+      p.streak++;
+      p.bestStreak = Math.max(p.bestStreak, p.streak);
+      sfx('shuffle');
+      if (p.shuffles <= p.target) {
+        const pts = Math.round(18 * mult);
+        p.sShuffle += pts;
+        addHonmoon(2.5);
+        if (p.shuffles === p.target) {
+          const bonus = Math.round(50 * mult);
+          p.sShuffle += bonus;
+          addHonmoon(6);
+          say(p, `MAX POWER +${bonus}`, '#f5c842');
+          spawnSlash(px, FEET - 64, '#f5c842', 58);
+        } else if (p.streak >= 3 && p.streak % 3 === 0) {
+          say(p, `${p.streak}x STREAK`, '#f5c842');
+        }
+      }
+      p.power = Math.min(1, p.shuffles / p.target);
+    } else if (mv === 'F') {
+      if (phId === 'prep') {
+        say(p, 'TOO EARLY', '#94a3b8');
+        return;
+      }
+      if (phId !== 'flip' || p.flipped) return;
+      const perfect = Math.abs(c.t - 1.0) <= MODES[mode].perfect;
+      const raw = (perfect ? 220 : 115) * (0.55 + 0.45 * p.power);
+      const pts = Math.round(raw * mult);
+      p.flipped = true;
+      p.sFlip += pts;
+      p.flipRes = perfect ? 'perfect' : 'good';
+      p.streak++;
+      p.bestStreak = Math.max(p.bestStreak, p.streak);
+      addHonmoon(perfect ? 9 : 4);
+      if (perfect) stageShake = Math.max(stageShake, 0.18);
+      say(p, `${perfect ? 'PERFECT' : 'GOOD'} +${pts}`, perfect ? '#f5c842' : '#38bdf8');
+      sfx(perfect ? 'perfect' : 'good');
+    } else if (mv === 'L' || mv === 'R') {
+      if (phId !== 'glide' || gt < p.fall) return;
+      if (!hasLeftRightInput[pid] && mv === 'L') {
+        p.bal *= 0.32;
+      } else {
+        p.bal = Math.max(-1, Math.min(1, p.bal + (mv === 'L' ? -NUDGE : NUDGE)));
+      }
+      addHonmoon(1.4);
+      sfx('nudge');
+      if (Math.abs(p.bal) >= 1) stumble(p);
+    }
+  }
+
+  // ==================== FRAME UPDATE ====================
+  function stepPlayers(dt) {
+    const phId = cur.ph.id;
+    const m = MODES[mode];
+    const mult = feverTime > 0 ? 1.5 : 1;
+
+    for (const k in players) {
+      const p = players[k];
+      if (state === 'playing' && phId === 'glide') {
+        if (p.fall > 0 && gt >= p.fall) {
+          p.fall = 0;
+          p.bal = 0;
+        }
+        if (!(p.fall > 0)) {
+          const ph = p.id * 1.7;
+          const diff = m.drift * (1 + 0.16 * cur.wave);
+          p.bal += diff * (0.3 * Math.sin(0.95 * gt + ph) + 0.2 * Math.sin(2.3 * gt + 2 * ph)) * dt;
+          if (Math.abs(p.bal) >= 1) {
+            p.bal = Math.sign(p.bal);
+            stumble(p);
+          } else if (Math.abs(p.bal) < m.zone) {
+            p.sGlide += dt * 42 * mult;
+          }
+        }
+      }
+
+      const targetSpeed = state !== 'playing'
+        ? 0.22
+        : phId === 'shuffle'
+          ? Math.min(1, p.shuffles / p.target)
+          : phId === 'rest'
+            ? 0.45
+            : p.power * 0.65 + 0.3;
+
+      p.speed += (targetSpeed - p.speed) * Math.min(1, dt * 3.5);
+      p.shuffleT += dt * (p.shufT > 0 ? 12.5 : 2.1);
+      p.glidePhase += dt * (p.glideT > 0 ? 8.5 : 3.2);
+      p.shufT = Math.max(0, p.shufT - dt);
+      p.glideT = Math.max(0, p.glideT - dt);
+      p.lean += ((p.glideT > 0 ? p.glideDir * 0.32 : 0) - p.lean) * Math.min(1, dt * 11);
+      p.squash += (0 - p.squash) * Math.min(1, dt * 12);
+
+      // Spring-damped ponytail hair physics
+      const targetHair = Math.PI * 1.15 - p.lean * 0.9;
+      p.hairVel += (targetHair - p.hairAngle) * 32 * dt;
+      p.hairVel *= Math.pow(0.08, dt);
+      p.hairAngle += p.hairVel * dt;
+
+      if (p.flipAnim >= 0 && p.flipAnim < 1.5) p.flipAnim += dt / 0.85;
+      if (p.bonusAnim >= 0 && p.bonusAnim < 1.3) p.bonusAnim += dt / 0.82;
+      p.msgT = Math.max(0, p.msgT - dt * 0.72);
+      p.flash = Math.max(0, p.flash - dt * 3.6);
+    }
+
+    // Step particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.life -= dt;
+      if (pt.life <= 0) { particles.splice(i, 1); continue; }
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      if (pt.kind === 'confetti') {
+        pt.vy += 220 * dt;
+        pt.vx *= Math.pow(0.45, dt);
+        pt.rot += pt.vr * dt;
+      } else if (pt.kind === 'spark') {
+        pt.vy += 310 * dt;
+      } else {
+        pt.vy += 80 * dt;
+      }
+    }
+
+    // Step crescent slashes
+    for (let i = slashes.length - 1; i >= 0; i--) {
+      slashes[i].t += dt;
+      if (slashes[i].t >= slashes[i].dur) slashes.splice(i, 1);
+    }
+
+    if (feverTime > 0) {
+      feverTime = Math.max(0, feverTime - dt);
+      if (feverTime === 0) honmoon = 0;
+    }
+    stageShake = Math.max(0, stageShake - dt);
+  }
+
+  function update(dt) {
+    if (state === 'countdown' || state === 'playing') {
+      gt = (performance.now() - t0) / 1000 - COUNTIN;
+      if (state === 'countdown' && gt >= 0) {
+        state = 'playing';
+        curKey = '';
+      }
+      if (state === 'playing') {
+        if (gt >= ROUNDS * CYCLE) {
+          finishShow();
+        } else {
+          const c = phaseAt(gt);
+          const key = `${c.wave}:${c.idx}`;
+          if (key !== curKey) {
+            if (curKey) endPhase(prevCur);
+            cur = c;
+            startPhase(c);
+            curKey = key;
+          }
+          cur = prevCur = c;
+        }
+      }
+      scheduleBeats();
+    }
+    stepPlayers(dt);
+    updateHud();
+  }
+
+  function updateHud() {
+    const joined = Object.keys(players).length;
+    let status, readout;
+    if (state === 'countdown') {
+      status = 'Get ready — music starting…';
+      readout = `START IN ${Math.max(1, Math.ceil(-gt))}`;
+    } else if (state === 'playing') {
+      status = `Round ${Math.min(ROUNDS, cur.wave + 1)} of ${ROUNDS} · ${joined} dancer${joined === 1 ? '' : 's'}${feverTime > 0 ? ' · GOLDEN FEVER 1.5x' : ''}`;
+      readout = `${cur.ph.getLabel()} · ${Math.max(1, Math.ceil(cur.ph.dur - cur.t))}s`;
+    } else if (state === 'results') {
+      status = 'Show complete';
+      readout = 'ENCORE';
+    } else if (port) {
+      status = joined ? `Bridge connected · ${joined} dancer${joined === 1 ? '' : 's'} ready` : 'Bridge connected · move micro:bit to join';
+      readout = 'READY';
+    } else {
+      status = joined ? `${joined} dancer${joined === 1 ? '' : 's'} joined (test mode)` : 'Connect Bridge micro:bit or click Start Show';
+      readout = 'IDLE';
+    }
+    if ($('hudStatus').textContent !== status) $('hudStatus').textContent = status;
+    if ($('hudReadout').textContent !== readout) $('hudReadout').textContent = readout;
+  }
+
+  // ==================== CANVAS RENDERER ====================
+  function drawStar(x, y, r, col, alpha = 1) {
+    g.save();
+    g.globalAlpha = alpha;
+    g.fillStyle = col;
+    g.beginPath();
+    g.moveTo(x, y - r);
+    g.lineTo(x + r * 0.28, y - r * 0.28);
+    g.lineTo(x + r, y);
+    g.lineTo(x + r * 0.28, y + r * 0.28);
+    g.lineTo(x, y + r);
+    g.lineTo(x - r * 0.28, y + r * 0.28);
+    g.lineTo(x - r, y);
+    g.lineTo(x - r * 0.28, y - r * 0.28);
+    g.closePath();
+    g.fill();
+    g.restore();
+  }
+
+  function drawCrest(cx, cy, r, pulse, isFever) {
+    g.save();
+    g.translate(cx, cy);
+    g.globalAlpha = isFever ? 0.34 + pulse * 0.14 : 0.17 + pulse * 0.08;
+    // HUNTR/X-inspired interlocking geometric festival crest
+    g.strokeStyle = isFever ? '#ffd700' : '#ff2e97';
+    g.lineWidth = 6;
+    g.beginPath();
+    g.moveTo(0, -r); g.lineTo(r * 0.86, 0); g.lineTo(0, r); g.lineTo(-r * 0.86, 0);
+    g.closePath();
+    g.stroke();
+
+    g.strokeStyle = isFever ? '#2cf6ff' : '#ffd700';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.arc(-r * 0.34, -r * 0.14, r * 0.44, 0, Math.PI * 2);
+    g.arc(r * 0.34, -r * 0.14, r * 0.44, 0, Math.PI * 2);
+    g.stroke();
+
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(-r * 0.72, -r * 0.42); g.lineTo(r * 0.72, r * 0.42);
+    g.moveTo(r * 0.72, -r * 0.42); g.lineTo(-r * 0.72, r * 0.42);
+    g.stroke();
+    g.restore();
+  }
+
+  function drawArenaBackdrop(ts, pulse) {
+    const song = SONGS[activeSongKey] || SONGS.golden;
+    const isFever = feverTime > 0;
+
+    // Deep stage-black (#0b0b0b) contrasted with deep magenta/purple festival shadows
+    const bgGrad = g.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, '#0b0b0b');
+    bgGrad.addColorStop(0.32, isFever ? '#3d0b5e' : '#23073a');
+    bgGrad.addColorStop(0.58, isFever ? '#611068' : '#35094f');
+    bgGrad.addColorStop(0.66, '#0b0b0b');
+    bgGrad.addColorStop(1, '#0b0b0b');
+    g.fillStyle = bgGrad;
+    g.fillRect(0, 0, W, H);
+
+    // Subtle geometric HUNTR/X concert arena crest centered behind the stage
+    drawCrest(W / 2, 238, 128 + pulse * 10, pulse, isFever);
+
+    // High-voltage festival stage lighting beams (gold, hot magenta, spirit cyan)
+    const beamPalette = isFever
+      ? ['rgba(255, 215, 0, 0.24)', 'rgba(255, 46, 151, 0.22)', 'rgba(44, 246, 255, 0.22)']
+      : ['rgba(255, 215, 0, 0.13)', 'rgba(255, 46, 151, 0.14)', 'rgba(44, 246, 255, 0.12)'];
+    for (let i = 0; i < 6; i++) {
+      const bx = W * (0.08 + i * 0.168);
+      const sway = Math.sin(ts * (isFever ? 2.4 : 0.9) + i * 1.15) * (isFever ? 190 : 105);
+      g.save();
+      const grad = g.createLinearGradient(bx, 0, bx + sway, 540);
+      grad.addColorStop(0, beamPalette[i % 3]);
+      grad.addColorStop(1, 'rgba(11, 11, 11, 0)');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(bx - 16, 0);
+      g.lineTo(bx + 16, 0);
+      g.lineTo(bx + sway + 145, 540);
+      g.lineTo(bx + sway - 145, 540);
+      g.closePath();
+      g.fill();
+      g.restore();
+    }
+
+    // Overhead Honmoon Golden Shield Arc (tactile stroked arcade meter)
+    const arcCx = W / 2;
+    const arcCy = 492;
+    const arcR = 452;
+    const startA = Math.PI * 1.16;
+    const endA = Math.PI * 1.84;
+    const pct = Math.max(0, Math.min(1, honmoon / 100));
+
+    g.save();
+    g.lineCap = 'round';
+    // Solid black outline backing
+    g.lineWidth = 18;
+    g.strokeStyle = '#0b0b0b';
+    g.beginPath();
+    g.arc(arcCx, arcCy, arcR, startA, endA);
+    g.stroke();
+
+    // Deep plum track
+    g.lineWidth = 11;
+    g.strokeStyle = '#310b4d';
+    g.beginPath();
+    g.arc(arcCx, arcCy, arcR, startA, endA);
+    g.stroke();
+
+    // Electric gold / neon charge bar
+    if (pct > 0.01) {
+      g.lineWidth = isFever ? 13 : 11;
+      g.strokeStyle = isFever ? '#ffd700' : (song.accent === '#2cf6ff' ? '#2cf6ff' : '#ffd700');
+      g.beginPath();
+      g.arc(arcCx, arcCy, arcR, startA, startA + (endA - startA) * pct);
+      g.stroke();
+    }
+    g.restore();
+
+    // Bold stroked Honmoon Shield readout
+    g.save();
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = '700 18px "Fredoka", "Arial Rounded MT Bold", sans-serif';
+    const shieldTxt = isFever
+      ? `GOLDEN FEVER 1.5x!!  ·  ${Math.ceil(feverTime)}s`
+      : `HONMOON SHIELD  ·  ${Math.round(honmoon)}%`;
+    g.lineWidth = 6;
+    g.strokeStyle = '#0b0b0b';
+    g.strokeText(shieldTxt, W / 2, 26);
+    g.fillStyle = isFever ? '#ffd700' : '#ffffff';
+    g.fillText(shieldTxt, W / 2, 26);
+    g.restore();
+
+    // Concert Stage Floor — Stage-black with DDR beat-lit magenta & gold tiles
+    const floorY = 505;
+    g.fillStyle = '#18062a';
+    g.fillRect(0, floorY, W, 178);
+    g.fillStyle = '#0b0b0b';
+    g.fillRect(0, 683, W, H - 683);
+
+    // Beat-lit alternating festival floor panels
+    const tileW = 100;
+    for (let x = 0, k = 0; x < W; x += tileW, k++) {
+      const lit = (k % 2 === 0);
+      g.fillStyle = lit
+        ? `rgba(255, 46, 151, ${0.10 + 0.14 * pulse})`
+        : `rgba(255, 215, 0, ${0.06 + 0.12 * pulse})`;
+      g.fillRect(x, floorY + 6, tileW - 4, 72);
+    }
+
+    // Thick electric gold stage lip + solid magenta offset shadow stripe
+    g.fillStyle = '#9b0e57';
+    g.fillRect(0, floorY + 7, W, 6);
+    g.fillStyle = '#ffd700';
+    g.fillRect(0, floorY, W, 7);
+
+    // Bold bottom stage edge bar
+    g.fillStyle = '#d4af37';
+    g.fillRect(0, 678, W, 6);
+    g.fillStyle = '#ff2e97';
+    g.fillRect(0, 684, W, 4);
+
+    // Perspective festival floor grid lines
+    g.strokeStyle = `rgba(255, 215, 0, ${0.16 + 0.18 * pulse})`;
+    g.lineWidth = 2;
+    for (let i = -8; i <= 8; i++) {
+      const topX = W / 2 + i * 95;
+      const botX = W / 2 + i * 165;
+      g.beginPath();
+      g.moveTo(topX, floorY + 7);
+      g.lineTo(botX, 678);
+      g.stroke();
+    }
+
+    // Center Arcade Countdown Big Stroked Display
+    if (state === 'countdown') {
+      const n = Math.max(1, Math.ceil(-gt));
+      const frac = (-gt) % 1;
+      g.save();
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      const scale = 1 + frac * 0.28;
+      g.translate(W / 2, 232);
+      g.scale(scale, scale);
+      g.font = '700 144px "Fredoka", "Arial Rounded MT Bold", sans-serif';
+      // Hard magenta drop shadow
+      g.fillStyle = '#ff2e97';
+      g.fillText(String(n), 7, 9);
+      // Thick stage-black stroke
+      g.lineWidth = 14;
+      g.strokeStyle = '#0b0b0b';
+      g.strokeText(String(n), 0, 0);
+      // Electric gold fill
+      g.fillStyle = '#ffd700';
+      g.fillText(String(n), 0, 0);
+      g.restore();
+    }
+  }
+
+  function limb(a, b, c) {
+    g.beginPath();
+    g.moveTo(a[0], a[1]);
+    g.lineTo(b[0], b[1]);
+    if (c) g.lineTo(c[0], c[1]);
+    g.stroke();
+  }
+
+  // Expressive Articulated K-Pop Demon Hunter Dancer (with bold ink outlines + spirit blade flair)
+  function drawDancerFigure(col, pose, p, id, ts, beatPulse) {
+    const st = p || { shuffleT: id * 1.1, flipAnim: -1, bonusAnim: -1, glidePhase: id, hairAngle: Math.PI * 1.15, squash: 0 };
+    const bob = beatPulse * 4.5;
+
+    let hip, sh, head, fl, fr, kl, kr, el, er, hl, hr;
+    let spinQ = 0;
+
+    if (pose === 'bonus') {
+      const q = Math.min(1, Math.max(0, st.bonusAnim));
+      const lift = Math.sin(Math.PI * q) * 34;
+      fl = [-14, -lift * 0.8];
+      fr = [16, -lift * 0.95 - 6];
+      kl = [-14, -lift - 15];
+      kr = [15, -lift - 18];
+      hip = [0, -lift - 30];
+      sh = [0, -lift - 58];
+      head = [0, -lift - 71];
+      el = [-18, -lift - 68];
+      er = [18, -lift - 68];
+      hl = [-31, -lift - 88];
+      hr = [31, -lift - 88];
+    } else if (pose === 'pop') {
+      spinQ = Math.min(1, Math.max(0, st.flipAnim));
+      const lift = Math.sin(Math.PI * spinQ) * 40;
+      const kick = Math.sin(Math.PI * spinQ) * 14;
+      fl = [-11 - kick * 0.4, -lift * 0.85];
+      fr = [12 + kick * 0.8, -lift - 8];
+      kl = [-10, -lift - 15];
+      kr = [14, -lift - 17];
+      hip = [0, -lift - 31];
+      sh = [Math.sin(Math.PI * spinQ) * 5, -lift - 59];
+      head = [-4 * Math.sin(Math.PI * spinQ), -lift - 72];
+      el = [-16, -lift - 72];
+      er = [18, -lift - 66];
+      hl = [-28, -lift - 90];
+      hr = [29, -lift - 83];
+    } else if (pose === 'glide') {
+      const w = Math.sin(st.glidePhase);
+      const slide = Math.cos(st.glidePhase) * 6.5;
+      fl = [-13 + slide * 0.5, 0];
+      fr = [13 + slide * 0.5, -2];
+      kl = [-10 + slide * 0.3, -15];
+      kr = [11 + slide * 0.3, -15];
+      hip = [slide * 0.25, -31 + bob * 0.35];
+      sh = [slide * 0.4, -57 + bob * 0.35];
+      head = [slide * 0.45, -70 + bob * 0.35];
+      el = [-16, -56 + w * 9.5];
+      er = [16, -56 - w * 9.5];
+      hl = [-33, -55 - w * 11.5];
+      hr = [33, -55 + w * 11.5];
+    } else if (pose === 'shuffle') {
+      const sw = Math.sin(st.shuffleT);
+      const stepLiftL = Math.max(0, sw) * 9.5;
+      const stepLiftR = Math.max(0, -sw) * 9.5;
+      fl = [-12 + sw * 13.5, -stepLiftL];
+      fr = [12 - sw * 13.5, -stepLiftR];
+      kl = [fl[0] * 0.45 + 4, -15 - stepLiftL * 0.4];
+      kr = [fr[0] * 0.45 + 4, -15 - stepLiftR * 0.4];
+      hip = [sw * 3, -29 + Math.abs(sw) * 3.5];
+      sh = [4 + sw * 2, -55 + Math.abs(sw) * 2.5];
+      head = [6 + sw * 2, -68 + Math.abs(sw) * 2];
+      el = [sh[0] - 12 - sw * 7, sh[1] + 9];
+      er = [sh[0] + 13 + sw * 7, sh[1] + 7];
+      hl = [sh[0] - 19 + sw * 11, sh[1] + 2];
+      hr = [sh[0] + 22 - sw * 11, sh[1] + 15];
+    } else {
+      const sw = pose === 'ready' ? Math.sin(ts * 6 + id) * 0.35 : Math.sin(ts * 2.8 + id) * 0.22;
+      const crouch = pose === 'ready' ? 4 : 0;
+      fl = [-10 + sw * 4, 0];
+      fr = [10 - sw * 4, 0];
+      kl = [-10, -14 + crouch * 0.4];
+      kr = [10, -14 + crouch * 0.4];
+      hip = [0, -29 + bob * 0.5 + crouch];
+      sh = [2, -55 + bob * 0.5 + crouch];
+      head = [3, -68 + bob * 0.5 + crouch];
+      el = [sh[0] - 12, sh[1] + 10 + sw * 3];
+      er = [sh[0] + 12, sh[1] + 10 - sw * 3];
+      hl = [sh[0] - 16, sh[1] + 22 - sw * 4];
+      hr = [sh[0] + 17, sh[1] + 18 + sw * 4];
+    }
+
+    const sq = st.squash || 0;
+    g.scale(1 + sq * 0.24, 1 - sq * 0.16);
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+
+    // Long flowing idol braid / ponytail with bold black outline
+    const hairAng = st.hairAngle + spinQ * Math.PI * 2.1 + Math.sin(ts * 4 + id) * 0.12;
+    const drawHair = (width, stroke) => {
+      g.strokeStyle = stroke;
+      g.lineWidth = width;
+      g.beginPath();
+      g.moveTo(head[0], head[1] - 2);
+      g.quadraticCurveTo(
+        head[0] + Math.cos(hairAng + 0.55) * 18,
+        head[1] + Math.sin(hairAng + 0.55) * 18,
+        head[0] + Math.cos(hairAng) * 32,
+        head[1] + Math.sin(hairAng) * 32
+      );
+      g.stroke();
+    };
+    drawHair(9.5, '#0b0b0b');
+    drawHair(5.8, col);
+
+    // Legs (thick black outline + vibrant color fill)
+    g.strokeStyle = '#0b0b0b'; g.lineWidth = 10;
+    limb(hip, kl, fl); limb(hip, kr, fr);
+    g.strokeStyle = col; g.lineWidth = 6.2;
+    limb(hip, kl, fl); limb(hip, kr, fr);
+
+    // High-contrast stage boots
+    g.fillStyle = '#ffffff';
+    g.strokeStyle = '#0b0b0b';
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(fl[0], fl[1], 4, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.arc(fr[0], fr[1], 4, 0, Math.PI * 2); g.fill(); g.stroke();
+
+    // Stylized HUNTR/X idol cropped jacket torso
+    g.fillStyle = col;
+    g.strokeStyle = '#0b0b0b';
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.moveTo(sh[0] - 10, sh[1] - 2);
+    g.lineTo(sh[0] + 10, sh[1] - 2);
+    g.lineTo(hip[0] + 6, hip[1] + 2);
+    g.lineTo(hip[0] - 6, hip[1] + 2);
+    g.closePath();
+    g.fill();
+    g.stroke();
+
+    // Electric gold jacket lapel V-trim
+    g.strokeStyle = col === '#ffd700' ? '#ff2e97' : '#ffd700';
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.moveTo(sh[0] - 6.5, sh[1]);
+    g.lineTo(sh[0], sh[1] + 8);
+    g.lineTo(sh[0] + 6.5, sh[1]);
+    g.stroke();
+
+    // Arms (black outline + neon fill)
+    g.strokeStyle = '#0b0b0b'; g.lineWidth = 9;
+    limb(sh, el, hl); limb(sh, er, hr);
+    g.strokeStyle = col; g.lineWidth = 5.4;
+    limb(sh, el, hl); limb(sh, er, hr);
+
+    // Glowing Honmoon spirit-blade flourish during Hair Whip or Demon Strike!
+    if (pose === 'bonus' || pose === 'pop') {
+      g.strokeStyle = '#2cf6ff';
+      g.lineWidth = 3.5;
+      g.beginPath();
+      g.moveTo(hr[0], hr[1]);
+      g.lineTo(hr[0] + 14, hr[1] - 18);
+      g.stroke();
+    }
+
+    // Head with bold comic/arcade outline + visor
+    g.fillStyle = col;
+    g.strokeStyle = '#0b0b0b';
+    g.lineWidth = 2.8;
+    g.beginPath();
+    g.arc(head[0], head[1], 11, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+
+    g.fillStyle = isLight(col) ? '#0b0b0b' : '#ffffff';
+    g.beginPath();
+    g.roundRect(head[0] - 6.5, head[1] - 4, 13, 4, 2);
+    g.fill();
+
+    // Crown/star sparkle on 3+ streak or Fever
+    if (p && (p.streak >= 3 || feverTime > 0)) {
+      drawStar(head[0], head[1] - 22, 7 + beatPulse * 3, '#ffd700', 1);
+    }
+  }
+
+  function draw(ts) {
+    const beatFrac = state === 'playing'
+      ? ((gt / beatSec) % 1 + 1) % 1
+      : ((ts / beatSec) % 1 + 1) % 1;
+    const pulse = Math.pow(Math.max(0, 1 - beatFrac), 1.6);
+
+    g.save();
+    if (stageShake > 0) {
+      const mag = stageShake * 11;
+      g.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    drawArenaBackdrop(ts, pulse);
+
+    // DDR / Rhythm-Game Closing Timing Ring during Prep / Hair Whip
+    const ph = state === 'playing' ? cur.ph : null;
+    if (ph && (ph.id === 'prep' || ph.id === 'flip')) {
+      const prepDur = PHASES[1].dur;
+      const elapsed = ph.id === 'prep' ? cur.t : prepDur + cur.t;
+      const targetAt = prepDur + 1.0;
+      const u = elapsed - targetAt;
+      const rx = W / 2;
+      const ry = 218;
+      const rTarget = 54;
+      const rRing = rTarget + Math.abs(u) * 60;
+      const inZone = ph.id === 'flip' && Math.abs(u) <= MODES[mode].perfect;
+
+      g.save();
+      // Hard black-stroked target zone ring
+      g.lineWidth = 12;
+      g.strokeStyle = '#0b0b0b';
+      g.beginPath(); g.arc(rx, ry, rTarget, 0, Math.PI * 2); g.stroke();
+      g.lineWidth = 6;
+      g.strokeStyle = '#d4af37';
+      g.beginPath(); g.arc(rx, ry, rTarget, 0, Math.PI * 2); g.stroke();
+
+      // Closing high-voltage kinetic ring
+      g.lineWidth = inZone ? 16 : 12;
+      g.strokeStyle = '#0b0b0b';
+      g.beginPath(); g.arc(rx, ry, rRing, 0, Math.PI * 2); g.stroke();
+      g.lineWidth = inZone ? 10 : 7;
+      g.strokeStyle = inZone ? '#ffd700' : '#2cf6ff';
+      g.beginPath(); g.arc(rx, ry, rRing, 0, Math.PI * 2); g.stroke();
+
+      // Center stroked callout
+      g.font = '700 30px "Fredoka", "Arial Rounded MT Bold", sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      const lbl = inZone ? 'NOW!' : 'WHIP!';
+      g.lineWidth = 7;
+      g.strokeStyle = '#0b0b0b';
+      g.strokeText(lbl, rx, ry);
+      g.fillStyle = inZone ? '#ffd700' : '#ffffff';
+      g.fillText(lbl, rx, ry);
+      g.restore();
+    }
+
+    // Draw all 15 Dancers
+    const phId = state === 'playing' ? cur.ph.id : 'idle';
+    for (let i = 0; i < N; i++) {
+      const id = i + 1;
+      const x = colX(i);
+      const p = players[id] || null;
+      const col = COLS[i];
+
+      // Crisp stage pedestal with solid offset shadow
+      g.globalAlpha = p ? 1 : 0.42;
+      g.fillStyle = '#0b0b0b';
+      g.beginPath();
+      g.ellipse(x, FEET + 9, 41, 10, 0, 0, Math.PI * 2);
+      g.fill();
+
+      g.fillStyle = p ? '#280a44' : '#160624';
+      g.strokeStyle = id === selected ? '#ffd700' : (p ? col : '#6e2c91');
+      g.lineWidth = id === selected ? 4 : 2.5;
+      g.beginPath();
+      g.ellipse(x, FEET + 5, 39, 9, 0, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+
+      // Punchy move-hit shockwave ring
+      if (p && p.flash > 0) {
+        g.save();
+        g.strokeStyle = col;
+        g.globalAlpha = p.flash;
+        g.lineWidth = 4.5;
+        g.beginPath();
+        g.ellipse(x, FEET + 5, 42 + (1 - p.flash) * 20, 10 + (1 - p.flash) * 5, 0, 0, Math.PI * 2);
+        g.stroke();
+        g.restore();
+      }
+
+      // Pose state
+      let pose = 'idle';
+      if (p) {
+        if (p.bonusAnim >= 0 && p.bonusAnim < 1) pose = 'bonus';
+        else if (p.flipAnim >= 0 && p.flipAnim < 1) pose = 'pop';
+        else if (p.glideT > 0 || Math.abs(p.lean) > 0.05 || phId === 'glide') pose = 'glide';
+        else if (p.shufT > 0) pose = 'shuffle';
+        else pose = (phId === 'prep' || phId === 'flip') ? 'ready' : 'idle';
+      }
+
+      const fallen = p && p.fall > 0 && gt < p.fall;
+      g.save();
+      g.translate(x, FEET);
+      g.scale(1.18, 1.18);
+      if (fallen) {
+        const u = 1 - (p.fall - gt) / 1.25;
+        const side = Math.sign(p.bal || 1);
+        g.translate(side * u * 20, -2);
+        g.rotate(side * Math.min(1.4, u * 3));
+        drawDancerFigure(col, 'ready', p, id, ts, pulse);
+      } else {
+        if (pose === 'glide') g.rotate(p.lean + (phId === 'glide' ? p.bal * 0.38 : 0));
+        drawDancerFigure(col, pose, p, id, ts, pulse);
+      }
+      g.restore();
+
+      // Chunky Arcade Number Badge with hard offset shadow
+      g.globalAlpha = p ? 1 : 0.6;
+      const badgeY = 406;
+      g.fillStyle = '#0b0b0b';
+      g.beginPath(); g.arc(x + 2, badgeY + 4, 16, 0, Math.PI * 2); g.fill();
+
+      g.fillStyle = id === selected ? '#ffd700' : '#fffdfb';
+      g.strokeStyle = id === selected ? '#0b0b0b' : (p ? col : '#d4af37');
+      g.lineWidth = id === selected ? 4 : 3;
+      g.beginPath(); g.arc(x, badgeY, 16, 0, Math.PI * 2); g.fill(); g.stroke();
+
+      g.fillStyle = '#0b0b0b';
+      g.font = '700 15px "Fredoka", "Arial Rounded MT Bold", sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(String(id), x, badgeY + 1);
+
+      // Selected pointer chevron
+      if (id === selected) {
+        g.fillStyle = '#ffd700';
+        g.strokeStyle = '#0b0b0b';
+        g.lineWidth = 2.5;
+        g.beginPath();
+        g.moveTo(x, badgeY + 21);
+        g.lineTo(x - 7, badgeY + 32);
+        g.lineTo(x + 7, badgeY + 32);
+        g.closePath();
+        g.fill();
+        g.stroke();
+      }
+
+      // Floating Move Feedback Callout (stroked arcade pop)
+      g.globalAlpha = 1;
+      if (p && p.msgT > 0) {
+        g.save();
+        g.globalAlpha = Math.min(1, p.msgT * 1.6);
+        g.font = '700 15px "Fredoka", "Arial Rounded MT Bold", sans-serif';
+        const my = 370 - (id % 2) * 18 - (1 - p.msgT) * 16;
+        g.lineWidth = 5;
+        g.strokeStyle = '#0b0b0b';
+        g.strokeText(p.msg, x, my);
+        g.fillStyle = p.msgCol;
+        g.fillText(p.msg, x, my);
+        g.restore();
+      }
+
+      // High-contrast Score Readout
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.font = '700 22px "Fredoka", "Arial Rounded MT Bold", sans-serif';
+      const scoreTxt = p ? String(totalScore(p)) : '--';
+      g.lineWidth = 5;
+      g.strokeStyle = '#0b0b0b';
+      g.strokeText(scoreTxt, x, 594);
+      g.fillStyle = p ? '#ffd700' : '#7a5299';
+      g.fillText(scoreTxt, x, 594);
+
+      // Chunky Tactile Phase Meter Bar with solid border + shadow
+      const mw = 60, mx = x - mw / 2, my2 = 616;
+      g.fillStyle = '#0b0b0b';
+      g.beginPath(); g.roundRect(mx + 2, my2 + 3, mw, 12, 5); g.fill();
+      g.fillStyle = '#fffdfb';
+      g.strokeStyle = '#d4af37';
+      g.lineWidth = 2.5;
+      g.beginPath(); g.roundRect(mx, my2, mw, 12, 5); g.fill(); g.stroke();
+
+      if (p) {
+        if (phId === 'shuffle') {
+          g.fillStyle = '#ffd700';
+          g.beginPath();
+          g.roundRect(mx + 2, my2 + 2, Math.max(0, (mw - 4) * Math.min(1, p.shuffles / p.target)), 8, 3);
+          g.fill();
+        } else if (phId === 'glide') {
+          const z = MODES[mode].zone;
+          g.fillStyle = 'rgba(44, 246, 255, 0.5)';
+          g.fillRect(mx + mw * (0.5 - z / 2), my2 + 2, mw * z, 8);
+          g.fillStyle = Math.abs(p.bal) < z ? '#0b0b0b' : '#ff2e97';
+          g.beginPath();
+          g.arc(mx + mw * (0.5 + p.bal / 2), my2 + 6, 5.5, 0, Math.PI * 2);
+          g.fill();
+        } else if (phId === 'prep' || phId === 'flip') {
+          if (p.flipRes) {
+            g.fillStyle = p.flipRes === 'perfect' ? '#ffd700' : p.flipRes === 'good' ? '#2cf6ff' : '#9b0e57';
+            g.beginPath();
+            g.roundRect(mx + 2, my2 + 2, mw - 4, 8, 3);
+            g.fill();
+          }
+        } else if (p.streak >= 3) {
+          g.fillStyle = '#ff2e97';
+          g.beginPath();
+          g.roundRect(mx + 2, my2 + 2, mw - 4, 8, 3);
+          g.fill();
+        }
+      }
+
+      // Last Move Label
+      g.fillStyle = p ? '#ffffff' : '#6e4a8c';
+      g.font = '800 11.5px "Nunito", sans-serif';
+      const subTxt = p
+        ? (p.flipRes && (phId === 'prep' || phId === 'flip') ? p.flipRes.toUpperCase() : (p.lastTxt || 'READY'))
+        : '';
+      g.fillText(subTxt, x, 646);
+    }
+
+    // Draw Sharp Honmoon Crescent Star Slashes
+    for (const sl of slashes) {
+      const u = sl.t / sl.dur;
+      g.save();
+      g.translate(sl.x, sl.y);
+      g.rotate(sl.angle + u * 0.9);
+      g.globalAlpha = Math.max(0, 1 - u);
+      // Black comic stroke under electric slash
+      g.strokeStyle = '#0b0b0b';
+      g.lineWidth = (1 - u) * 15;
+      g.beginPath();
+      g.arc(0, 0, sl.r * (0.7 + u * 0.55), -Math.PI * 0.75, Math.PI * 0.2);
+      g.stroke();
+      g.strokeStyle = sl.col;
+      g.lineWidth = (1 - u) * 9;
+      g.beginPath();
+      g.arc(0, 0, sl.r * (0.7 + u * 0.55), -Math.PI * 0.75, Math.PI * 0.2);
+      g.stroke();
+      g.restore();
+    }
+
+    // Draw Particles (Sparks, Stars, Ribbons, Confetti)
+    for (const pt of particles) {
+      const alpha = Math.max(0, pt.life / pt.maxLife);
+      if (pt.kind === 'star') {
+        drawStar(pt.x, pt.y, pt.size * (0.6 + alpha * 0.5), pt.col, alpha);
+      } else if (pt.kind === 'confetti') {
+        g.save();
+        g.globalAlpha = alpha;
+        g.translate(pt.x, pt.y);
+        g.rotate(pt.rot);
+        g.fillStyle = pt.col;
+        g.strokeStyle = '#0b0b0b';
+        g.lineWidth = 1.5;
+        g.fillRect(-pt.size * 0.65, -pt.size * 0.38, pt.size * 1.3, pt.size * 0.76);
+        g.strokeRect(-pt.size * 0.65, -pt.size * 0.38, pt.size * 1.3, pt.size * 0.76);
+        g.restore();
+      } else {
+        g.save();
+        g.globalAlpha = alpha;
+        g.fillStyle = pt.col;
+        g.beginPath();
+        g.arc(pt.x, pt.y, pt.size * alpha, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
+    }
+
+    // Bottom DDR / Concert Poster Stage Cue Banner
+    g.globalAlpha = 1;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    if (ph) {
+      const label = ph.getLabel();
+      g.font = '700 46px "Fredoka", "Arial Rounded MT Bold", sans-serif';
+      // Hard magenta offset shadow + thick black stroke + electric gold/white fill
+      g.fillStyle = '#9b0e57';
+      g.fillText(label, W / 2 + 3, 720 + 4);
+      g.lineWidth = 8;
+      g.strokeStyle = '#0b0b0b';
+      g.strokeText(label, W / 2, 720);
+      g.fillStyle = feverTime > 0 ? '#ffd700' : '#ffffff';
+      g.fillText(label, W / 2, 720);
+
+      g.fillStyle = '#f8e7a0';
+      g.font = '800 19px "Nunito", sans-serif';
+      g.fillText(ph.getHint(), W / 2, 760);
+
+      // Chunky arcade progress bar with solid border & offset shadow
+      const bw = 760, bx = W / 2 - bw / 2, by = 782;
+      g.fillStyle = '#9b0e57';
+      g.beginPath(); g.roundRect(bx + 4, by + 4, bw, 14, 7); g.fill();
+      g.fillStyle = '#18062a';
+      g.strokeStyle = '#ffd700';
+      g.lineWidth = 3;
+      g.beginPath(); g.roundRect(bx, by, bw, 14, 7); g.fill(); g.stroke();
+
+      g.fillStyle = feverTime > 0 ? '#ff2e97' : '#ffd700';
+      g.beginPath();
+      g.roundRect(bx + 2, by + 2, Math.max(0, (bw - 4) * Math.min(1, cur.t / ph.dur)), 10, 5);
+      g.fill();
+    } else {
+      const idleTitle = state === 'countdown' ? 'GET ON YOUR MARKS!!' : 'DANCERS JOIN AUTOMATICALLY ON MOVE!';
+      g.font = '700 36px "Fredoka", "Arial Rounded MT Bold", sans-serif';
+      g.fillStyle = '#9b0e57';
+      g.fillText(idleTitle, W / 2 + 3, 724 + 4);
+      g.lineWidth = 7;
+      g.strokeStyle = '#0b0b0b';
+      g.strokeText(idleTitle, W / 2, 724);
+      g.fillStyle = '#ffd700';
+      g.fillText(idleTitle, W / 2, 724);
+
+      g.fillStyle = '#ffffff';
+      g.font = '800 18px "Nunito", sans-serif';
+      g.fillText(
+        'Accepts micro:bit CreateAI packets with letters (1,S · 1,F · 1,L · 1,B) or numbers (1,1 · 1,2 · 1,3 · 1,4)',
+        W / 2,
+        766
+      );
+    }
+
+    g.restore();
+  }
+
+  let lastFrame = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+    update(dt);
+    draw(now / 1000);
+    requestAnimationFrame(frame);
+  }
+
+  // ==================== FLEXIBLE WEB SERIAL PARSER ====================
+  // Accepts:
+  //   Letter codes (with or without separator): 1S, 12F, 1,S, 1:F, P3,L, 7 B, 1,R, 1,C
+  //   Numeric codes (with separator so 12 never splits into 1 & 2): 1,1  1,2  1,3  1,4  12:2  P4 3  1,0
+  //   Word labels (with separator): 1,shuffle  1,hair flick  1,flip  1,glide  1,strike  1,right
+  const LETTER_RE = /^P?(\d{1,2})\s*[,:;\/\-\s]?\s*([SFLRBC])\s*$/i;
+  const NUMBER_RE = /^P?(\d{1,2})\s*[,:;\/\-\s]+\s*([0-4])\s*$/i;
+  const WORD_RE   = /^P?(\d{1,2})\s*[,:;\/\-\s]+\s*([a-z][a-z\s_-]{1,20})\s*$/i;
+
+  const NUM_TO_MV = { '1': 'S', '2': 'F', '3': 'L', '4': 'B', '0': 'C' };
+
+  function parsePacket(raw) {
+    const line = raw.trim();
+    if (!line) return null;
+
+    let m = LETTER_RE.exec(line);
+    if (m) return { id: Number(m[1]), mv: m[2].toUpperCase() };
+
+    m = NUMBER_RE.exec(line);
+    if (m) return { id: Number(m[1]), mv: NUM_TO_MV[m[2]] || null };
+
+    m = WORD_RE.exec(line);
+    if (m) {
+      const w = m[2].trim().toLowerCase();
+      let mv = null;
+      if (w.includes('shuf') || w.includes('step') || w === 'move1') mv = 'S';
+      else if (w.includes('hair') || w.includes('flip') || w.includes('flick') || w.includes('whip') || w === 'move2') mv = 'F';
+      else if (w.includes('right')) mv = 'R';
+      else if (w.includes('glid') || w.includes('wave') || w.includes('left') || w === 'move3') mv = 'L';
+      else if (w.includes('strik') || w.includes('bonus') || w.includes('pose') || w.includes('jump') || w === 'move4') mv = 'B';
+      else if (w.includes('level') || w.includes('idle') || w.includes('stop')) mv = 'C';
+      if (mv) return { id: Number(m[1]), mv };
+    }
+    return null;
+  }
+
+  function handleLine(line) {
+    const clean = line.trim();
+    if (!clean) return;
+    const parsed = parsePacket(clean);
+    if (parsed && parsed.id >= 1 && parsed.id <= N && parsed.mv) {
+      $('serialLog').textContent = `Serial: "${clean}" → Dancer ${parsed.id} · ${MOVE_NAMES[parsed.mv]} (${parsed.mv})`;
+      handleMove(parsed.id, parsed.mv);
+    } else {
+      $('serialLog').textContent = `Serial: "${clean}" (unrecognized — use ID,S or ID,1)`;
+    }
+  }
+
+  async function connectSerial() {
+    if (!('serial' in navigator)) {
+      toast('Web Serial requires Chrome or Edge on a computer. Open Test & Serial to try without micro:bits.');
+      openStudioTab('test');
+      return;
+    }
+    try {
+      ensureAudio();
+      port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      keepReading = true;
+      $('btnConnect').textContent = 'Bridge Connected';
+      $('btnConnect').classList.add('btn-connected');
+      $('serialLog').textContent = 'Serial: Bridge connected at 115200 baud — listening…';
+      toast('Bridge micro:bit connected!');
+      readLoop();
+    } catch (err) {
+      port = null;
+      if (err && err.name !== 'NotFoundError') toast('Could not connect: ' + err.message);
+    }
+  }
+
+  async function readLoop() {
+    const decoder = new TextDecoder();
+    let buf = '';
+    while (port && port.readable && keepReading) {
+      reader = port.readable.getReader();
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const parts = buf.split(/\r?\n/);
+          buf = parts.pop();
+          parts.forEach(handleLine);
+        }
+      } catch (_) {
+        // USB cable unplugged or read error
+      } finally {
+        reader.releaseLock();
+      }
+    }
+    if (keepReading) {
+      port = null;
+      keepReading = false;
+      $('btnConnect').textContent = 'Connect Bridge';
+      $('btnConnect').classList.remove('btn-connected');
+      $('serialLog').textContent = 'Serial: Bridge disconnected';
+      toast('Bridge micro:bit disconnected');
+    }
+  }
+
+  async function disconnectSerial() {
+    keepReading = false;
+    try { if (reader) await reader.cancel(); } catch (_) {}
+    try { if (port) await port.close(); } catch (_) {}
+    port = null;
+    $('btnConnect').textContent = 'Connect Bridge';
+    $('btnConnect').classList.remove('btn-connected');
+    $('serialLog').textContent = 'Serial: disconnected';
+  }
+
+  window.addEventListener('beforeunload', () => {
+    try { if (port) port.close(); } catch (_) {}
+  });
+
+  // ==================== DEMO BOTS ====================
+  function startBot() {
+    stopBot();
+    botState = {};
+    botTimer = setInterval(() => {
+      if (state !== 'playing') return;
+      const phId = cur.ph.id;
+      for (let k = 1; k <= N; k++) {
+        const skill = 0.48 + 0.48 * (((k * 37) % 10) / 10);
+        const st = botState[k] || (botState[k] = { next: Math.random() * 0.4, flipWave: -1, bonusWave: -1 });
+        const p = players[k];
+        if (phId === 'shuffle' && gt >= st.next) {
+          if (Math.random() < 0.45 + 0.55 * skill) handleMove(k, 'S');
+          st.next = gt + 0.48 + Math.random() * 0.22;
+        } else if (phId === 'flip' && st.flipWave !== cur.wave) {
+          const err = (Math.random() - 0.5) * (1.8 - 1.4 * skill);
+          if (cur.t >= 1.0 + err) {
+            st.flipWave = cur.wave;
+            if (Math.random() < 0.55 + 0.45 * skill) handleMove(k, 'F');
+          }
+        } else if (phId === 'glide' && p && gt >= st.next) {
+          const th = 0.16 + (1 - skill) * 0.28;
+          if (p.bal > th) handleMove(k, 'L');
+          else if (p.bal < -th) handleMove(k, 'R');
+          st.next = gt + 0.48;
+        } else if (phId === 'rest' && st.bonusWave !== cur.wave && cur.t > 0.35 + (k % 5) * 0.14) {
+          st.bonusWave = cur.wave;
+          if (Math.random() < 0.45) handleMove(k, 'B');
+        }
+      }
+    }, 55);
+  }
+
+  function stopBot() {
+    if (botTimer) {
+      clearInterval(botTimer);
+      botTimer = null;
+    }
+  }
+
+  // ==================== STANDALONE SINGLE-FILE HTML EXPORTER ====================
+  function downloadStandaloneHtml() {
+    const clone = document.documentElement.cloneNode(true);
+    // Strip any dev-server or dynamically injected external scripts
+    clone.querySelectorAll('script').forEach(sc => {
+      const src = sc.getAttribute('src') || '';
+      if (src.includes('@vite') || src.includes('youtube.com') || src.includes('widgetapi') || sc.id === 'www-widgetapi-script') {
+        sc.remove();
+      }
+    });
+    // Reset dynamic runtime DOM inside the clone so the exported file starts crisp & clean
+    const resetEl = (id, fn) => { const el = clone.querySelector('#' + id); if (el) fn(el); };
+    resetEl('chips', el => { el.innerHTML = ''; });
+    resetEl('ytMount', el => { el.innerHTML = ''; });
+    resetEl('ytPip', el => { el.className = 'yt-pip'; });
+    resetEl('studio', el => { el.classList.add('hidden'); });
+    resetEl('ovResults', el => { el.classList.add('hidden'); });
+    resetEl('resTable', el => { el.innerHTML = ''; });
+    resetEl('toast', el => { el.style.display = 'none'; el.textContent = ''; });
+    resetEl('btnConnect', el => { el.textContent = 'Connect Bridge'; el.className = 'btn'; });
+    resetEl('btnStart', el => { el.textContent = 'Start Show'; el.className = 'btn btn-primary'; });
+    resetEl('serialLog', el => { el.textContent = 'Serial: waiting for Bridge micro:bit…'; });
+    resetEl('localAudioEl', el => { el.removeAttribute('src'); });
+
+    const html = '<!doctype html>\n' + clone.outerHTML;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'honmoon-stage-microbit-dance.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('Downloaded standalone single-file HTML!');
+  }
+
+  // ==================== UI & STUDIO WIRING ====================
+  function selectDancer(id) {
+    selected = id;
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('sel', Number(c.dataset.id) === id));
+  }
+
+  for (let i = 1; i <= N; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.dataset.id = String(i);
+    b.textContent = String(i);
+    b.addEventListener('click', () => selectDancer(i));
+    $('chips').appendChild(b);
+  }
+  selectDancer(1);
+
+  function openStudioTab(tab) {
+    $('studio').classList.remove('hidden');
+    document.querySelectorAll('.studio-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+    document.querySelectorAll('.studio-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+    $('navTest').classList.toggle('active', tab === 'test');
+    $('navMusic').classList.toggle('active', tab === 'music');
+    $('navMoves').classList.toggle('active', tab === 'moves');
+    $('studio').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function closeStudio() {
+    $('studio').classList.add('hidden');
+    $('navTest').classList.remove('active');
+    $('navMusic').classList.remove('active');
+    $('navMoves').classList.remove('active');
+  }
+
+  function toggleStudioTab(tab) {
+    const isHidden = $('studio').classList.contains('hidden');
+    const isCurrent = $('panel-' + tab).classList.contains('active');
+    if (!isHidden && isCurrent) closeStudio();
+    else openStudioTab(tab);
+  }
+
+  $('navTest').addEventListener('click', () => toggleStudioTab('test'));
+  $('navMusic').addEventListener('click', () => toggleStudioTab('music'));
+  $('navMoves').addEventListener('click', () => toggleStudioTab('moves'));
+  $('navDownload').addEventListener('click', downloadStandaloneHtml);
+  $('btnDownload2').addEventListener('click', downloadStandaloneHtml);
+  $('btnCloseStudio').addEventListener('click', closeStudio);
+
+  document.querySelectorAll('.studio-tab').forEach(btn => {
+    btn.addEventListener('click', () => openStudioTab(btn.dataset.tab));
+  });
+
+  // Top bar primary buttons
+  $('btnConnect').addEventListener('click', () => (port ? disconnectSerial() : connectSerial()));
+  $('btnStart').addEventListener('click', () => {
+    if (state === 'countdown' || state === 'playing') stopShow();
+    else startShow();
+  });
+
+  // Difficulty segmented control
+  function setMode(next) {
+    mode = next;
+    $('modeEasy').classList.toggle('active', mode === 'easy');
+    $('modeHard').classList.toggle('active', mode === 'hard');
+    toast(`Difficulty set to ${MODES[mode].name}`);
+  }
+  $('modeEasy').addEventListener('click', () => setMode('easy'));
+  $('modeHard').addEventListener('click', () => setMode('hard'));
+
+  // Sound Mute
+  $('btnMute').addEventListener('click', () => {
+    muted = !muted;
+    $('btnMute').textContent = muted ? 'Sound Off' : 'Sound On';
+    if (masterGain) masterGain.gain.value = muted ? 0 : 0.85;
+    localAudioEl.volume = muted ? 0 : 0.9;
+    try {
+      if (ytPlayer && ytReady) {
+        if (muted) ytPlayer.mute();
+        else { ytPlayer.unMute(); ytPlayer.setVolume(90); }
+      } else {
+        sendYtCommand(muted ? 'mute' : 'unMute');
+      }
+    } catch (_) {}
+  });
+
+  $('btnSfxToggle').addEventListener('click', () => {
+    sfxEnabled = !sfxEnabled;
+    $('btnSfxToggle').textContent = `Move SFX: ${sfxEnabled ? 'On' : 'Off'}`;
+    if (sfxGain) sfxGain.gain.value = sfxEnabled ? 0.8 : 0;
+  });
+
+  // Song controls
+  $('quickSong').addEventListener('change', e => selectSong(e.target.value));
+  document.querySelectorAll('.song-card').forEach(card => {
+    card.addEventListener('click', () => selectSong(card.dataset.song));
+  });
+
+  $('btnLoadYt').addEventListener('click', () => {
+    const id = parseYoutubeId($('ytUrlInput').value);
+    if (!id) {
+      toast('Paste a valid YouTube link or 11-character video ID.');
+      return;
+    }
+    SONGS.custom_yt.ytId = id;
+    SONGS.custom_yt.title = `YouTube (${id})`;
+    selectSong('custom_yt', true);
+    toast(`Loaded custom YouTube track (${id})`);
+  });
+
+  $('btnTogglePip').addEventListener('click', () => {
+    ytCompact = !ytCompact;
+    updatePipVisibility();
+  });
+  $('btnPipHide').addEventListener('click', () => {
+    ytCompact = !ytCompact;
+    updatePipVisibility();
+  });
+
+  $('localAudioInput').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
+    localAudioUrl = URL.createObjectURL(file);
+    localAudioName = file.name.replace(/\.[^.]+$/, '');
+    localAudioEl.src = localAudioUrl;
+    SONGS.local.title = localAudioName;
+    $('localFileMeta').textContent = `Loaded: ${localAudioName}`;
+    selectSong('local', true);
+    toast(`Loaded local audio: ${localAudioName}`);
+  });
+
+  $('startOffsetInput').addEventListener('change', e => {
+    startOffsetSec = Math.max(0, Math.min(600, Math.floor(Number(e.target.value) || 0)));
+    e.target.value = String(startOffsetSec);
+  });
+  $('btnOffsetIntro').addEventListener('click', () => {
+    startOffsetSec = 0;
+    $('startOffsetInput').value = '0';
+  });
+  $('btnOffsetChorus').addEventListener('click', () => {
+    const s = SONGS[activeSongKey];
+    startOffsetSec = (s && s.chorusSec) ? s.chorusSec : 45;
+    $('startOffsetInput').value = String(startOffsetSec);
+  });
+
+  $('bpmInput').addEventListener('change', e => setBpm(e.target.value));
+  document.querySelectorAll('[data-bpm]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setBpm(btn.dataset.bpm);
+      toast(`Stage tempo synced to ${bpm} BPM`);
+    });
+  });
+
+  $('btnPreviewMusic').addEventListener('click', () => {
+    ensureAudio();
+    if (previewingMusic) {
+      stopMusic();
+    } else {
+      previewingMusic = true;
+      $('btnPreviewMusic').textContent = 'Stop Preview';
+      startMusic();
+    }
+  });
+
+  // Test & Move buttons
+  document.querySelectorAll('[data-mv]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ensureAudio();
+      handleMove(selected, btn.dataset.mv);
+    });
+  });
+
+  $('btnBot').addEventListener('click', () => {
+    bot = !bot;
+    $('btnBot').textContent = `Demo Dancers: ${bot ? 'On' : 'Off'}`;
+    if (bot) {
+      for (let k = 1; k <= N; k++) if (!players[k]) players[k] = newPlayer(k);
+      if (state === 'playing') startBot();
+    } else {
+      stopBot();
+    }
+  });
+
+  $('btnSkip').addEventListener('click', () => {
+    if (state === 'playing') t0 -= (cur.ph.dur - cur.t) * 1000 + 25;
+  });
+  $('btnFever').addEventListener('click', () => {
+    ensureAudio();
+    triggerFever();
+  });
+  $('btnReset').addEventListener('click', () => {
+    resetScores();
+    toast('Scores and Honmoon Shield reset');
+  });
+  $('btnStop').addEventListener('click', stopShow);
+  $('btnSimSerial').addEventListener('click', () => {
+    ensureAudio();
+    const val = $('simSerialInput').value.trim();
+    if (!val) { toast('Enter a packet like 1,S or 1,1 or 12,2'); return; }
+    handleLine(val);
+  });
+  $('simSerialInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('btnSimSerial').click();
+    }
+  });
+  $('btnAgain').addEventListener('click', startShow);
+  $('btnCloseRes').addEventListener('click', () => $('ovResults').classList.add('hidden'));
+
+  // Move name customizer
+  function bindMoveName(inputId, code, btnLabelId) {
+    $(inputId).addEventListener('input', e => {
+      const val = e.target.value.trim() || MOVE_NAMES[code];
+      MOVE_NAMES[code] = val;
+      $(btnLabelId).textContent = val;
+    });
+  }
+  bindMoveName('nameMoveS', 'S', 'lblBtnS');
+  bindMoveName('nameMoveF', 'F', 'lblBtnF');
+  bindMoveName('nameMoveL', 'L', 'lblBtnL');
+  bindMoveName('nameMoveB', 'B', 'lblBtnB');
+
+  // Canvas click to select dancer
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect();
+    const x = (e.clientX - r.left) * W / r.width;
+    const y = (e.clientY - r.top) * H / r.height;
+    if (y < 360 || y > 660) return;
+    const idx = Math.round((x - X0) / ((X1 - X0) / (N - 1)));
+    if (idx >= 0 && idx < N && Math.abs(x - colX(idx)) < 48) selectDancer(idx + 1);
+  });
+
+  // Keyboard shortcuts (ignored while typing inside an input)
+  window.addEventListener('keydown', e => {
+    if (e.repeat) return;
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const map = {
+      z: 'S', '1': 'S',
+      x: 'F', '2': 'F',
+      ArrowLeft: 'L', '3': 'L',
+      ArrowRight: 'R',
+      c: 'B', '4': 'B'
+    };
+    const mv = map[key];
+    if (mv) {
+      e.preventDefault();
+      ensureAudio();
+      handleMove(selected, mv);
+    }
+  });
+
+  // Initialize default soundtrack cleanly
+  if (window.location.protocol === 'file:') {
+    $('musicHelpNote').innerHTML = 'Opened offline via <code>file://</code> — YouTube embeds are blocked by browser security here. Use <strong>Local Audio File (.mp3/.wav)</strong> or <strong>Offline K-Pop Synth</strong>!';
+    selectSong('synth', true);
+  } else {
+    updateSongLabels();
+    mountYtIframe(SONGS.golden.ytId, startOffsetSec, false);
+    updatePipVisibility();
+  }
+
+  // Expose debug hook for classroom scripts
+  window.__honmoon = {
+    handleMove,
+    parsePacket,
+    handleLine,
+    triggerFever,
+    get state() { return state; },
+    get cur() { return cur; },
+    players: () => players
+  };
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

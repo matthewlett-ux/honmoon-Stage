@@ -1,0 +1,6 @@
+{
+  "name": "Honmoon Stage — KPop Demon Hunters micro:bit Dance",
+  "description": "Single-file multiplayer micro:bit CreateAI classroom dance stage with KPop Demon Hunters soundtrack playback, flexible S/F/L and 1/2/3/4 serial inputs, expressive choreography, and Golden Fever.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
